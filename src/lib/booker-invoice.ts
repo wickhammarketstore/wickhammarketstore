@@ -138,7 +138,7 @@ export function suggestCategory(l: InvoiceLine, brandCategory?: Map<string, stri
     return "Cigarettes";
   }
   if (/vape|pods?\b|nicotine|pouch|lost mary|elf ?bar|ivg/.test(d)) return "Vapes & Nicotine";
-  if (/wine|spirit|beer/.test(s)) return "Beers, Wines & Spirits";
+  if (/wine|spirit|beer/.test(s)) return isSpirit(d) ? "Spirits" : "Beers, Wines & Cider";
   if (/frozen/.test(s)) return "Frozen";
   if (/confection/.test(s)) return /crisp|snack|popcorn|nuts?\b/.test(d) ? "Biscuits & Snacks" : "Chocolate & Sweets";
   if (/chill/.test(s)) return /loaf|bread|roll|bagel|crumpet|muffin|flapjack|cake/.test(d) ? "Bakery" : "Fresh & Chilled";
@@ -173,7 +173,17 @@ export function brandCategories(products: { name: string; category: string | nul
 
 /** Selling-price rules (same as store-data/wickham/build-products.mjs). */
 export const MARKUP: Record<string, number> = { Cigarettes: 0.5, "Rolling Tobacco": 1.0 };
-export const AGE_RESTRICTED = new Set(["Beers, Wines & Spirits", "Cigarettes", "Rolling Tobacco", "Cigars", "Vapes & Nicotine"]);
+export const AGE_RESTRICTED = new Set(["Beers, Wines & Cider", "Spirits", "Cigarettes", "Rolling Tobacco", "Cigars", "Vapes & Nicotine"]);
+
+/**
+ * Bottled spirits (whisky, vodka, gin, rum, brandy…) for the Spirits category. Pre-mixed cans
+ * ("Vodka & Tango 330ml Can"), liqueurs and alcopops stay in Beers, Wines & Cider.
+ */
+export function isSpirit(description: string): boolean {
+  const d = description.toLowerCase();
+  if (/\bcans?\b|\b(250|275|330|440|500|568)\s?ml\b|\bice\b|soop|liqueur|cream|schnapps|martini|vermouth|prosecco/.test(d)) return false;
+  return /whisk(e)?y|vodka|\bgin\b|\brum\b|brandy|cognac|tequila|bourbon|scotch|single malt|bacardi|captain morgan|famous grouse|teacher'?s|jura|glen\s?moray|gordon'?s|smirnoff|jack daniel|jameson|bell'?s|glen'?s|chekov|courvoisier|hennessy|kraken|sailor jerry|morgan spiced/.test(d);
+}
 
 export function sellingPrice(l: InvoiceLine, category: string): number | null {
   if (l.rrp === null) return null;

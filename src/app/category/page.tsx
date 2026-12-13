@@ -14,7 +14,7 @@ import { ProductDetail } from "@/components/ProductDetail";
 import { Spinner } from "@/components/Guards";
 import { GroceryIcon, iconForCategory } from "@/components/GroceryIcons";
 
-const AGE = /beer|wine|spirit|cigar|tobacco|vape|nicotine/i;
+const AGE = /beer|wine|cider|spirit|cigar|tobacco|vape|nicotine/i;
 
 /** One category's own page: every product in it, full width, with a search box. */
 function CategoryView() {

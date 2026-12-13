@@ -23,6 +23,8 @@ function Checkout() {
   const [error, setError] = useState<string | null>(null);
 
   if (!ready || !synced) return <Spinner label="Checking your basket…" />;
+  const charge = Number(store?.service_charge) || 0;
+  const total = lines.reduce((n, l) => n + l.price * l.quantity, 0) + charge;
 
   if (lines.length === 0) {
     return (
@@ -62,7 +64,7 @@ function Checkout() {
       ) : null}
       <div className="card">
         <h2>Order summary</h2>
-        <CartLines lines={lines} editable={false} />
+        <CartLines lines={lines} editable={false} serviceCharge={charge} />
       </div>
       <div className="card">
         <h2>Collection</h2>
@@ -86,8 +88,8 @@ function Checkout() {
           <Link href="/cart" className="btn secondary">Back to basket</Link>
           {design === "fresh" ? (
             <SlideToConfirm
-              label={`Slide to order · ${formatMoney(store, lines.reduce((n, l) => n + l.price * l.quantity, 0))}`}
-              srLabel={`Place order, pay ${formatMoney(store, lines.reduce((n, l) => n + l.price * l.quantity, 0))} in store`}
+              label={`Slide to order · ${formatMoney(store, total)}`}
+              srLabel={`Place order, pay ${formatMoney(store, total)} in store`}
               onConfirm={placeOrder}
               disabled={busy}
             />

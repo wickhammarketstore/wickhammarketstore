@@ -74,12 +74,12 @@ function AdminHeader() {
         {user && role === "staff" ? (
           <nav className="nav">
             <Link href="/" className="nav-link">View shop</Link>
-            <Link href="/gallery" className="nav-link">Gallery</Link>
             <Link href="/admin" className={active("/admin")}>Orders</Link>
             <Link href="/admin/sales" className={active("/admin/sales")}>Sales</Link>
             <Link href="/admin/customers" className={active("/admin/customer")}>Customers</Link>
             <Link href="/admin/products" className={active("/admin/products")}>Products</Link>
             <Link href="/admin/offers" className={active("/admin/offers")}>Offers</Link>
+            <Link href="/admin/gallery" className={active("/admin/gallery")}>Gallery</Link>
             <Link href="/admin/import" className={active("/admin/import")}>Import</Link>
             <button className="link-button nav-link" onClick={() => signOut()}>Sign out</button>
           </nav>

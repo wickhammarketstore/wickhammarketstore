@@ -10,9 +10,12 @@ export function CartLines({
   editable,
   setQuantity,
   remove,
+  serviceCharge = 0,
 }: {
   lines: CartLine[];
   editable: boolean;
+  /** Added to the total and shown on its own line */
+  serviceCharge?: number;
   setQuantity?: (id: string, q: number) => void;
   remove?: (id: string) => void;
 }) {
@@ -80,9 +83,15 @@ export function CartLines({
           <span>−{formatMoney(store, saved)}</span>
         </div>
       ) : null}
+      {serviceCharge > 0 ? (
+        <div className="totals service-charge">
+          <span>Service charge</span>
+          <span>{formatMoney(store, serviceCharge)}</span>
+        </div>
+      ) : null}
       <div className="totals">
         <span>Total</span>
-        <span>{formatMoney(store, total)}</span>
+        <span>{formatMoney(store, total + serviceCharge)}</span>
       </div>
     </div>
   );

@@ -10,6 +10,10 @@ export interface Store {
   email: string | null;
   /** The shop's Facebook page */
   facebook_url?: string | null;
+  /** Fixed charge added to every order (0 or missing = none) */
+  service_charge?: number | null;
+  /** Shown on printed bills, e.g. "481518677" */
+  vat_number?: string | null;
   opening_hours: string | null;
   categories: string[];
   logo_url: string | null;
@@ -126,6 +130,8 @@ export interface Order {
   customer_name: string | null;
   notes: string | null;
   status: OrderStatus;
+  /** Included in total */
+  service_charge?: number | null;
   total: number;
   created_at: string;
   packed_at: string | null;

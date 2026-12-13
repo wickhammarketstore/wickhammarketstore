@@ -100,6 +100,12 @@ function OrderHistory() {
                 <span>{formatMoney(store, i.quantity * Number(i.price_at_order))}</span>
               </li>
             ))}
+            {Number(o.service_charge) > 0 ? (
+              <li className="muted">
+                <span>Service charge</span>
+                <span>{formatMoney(store, Number(o.service_charge))}</span>
+              </li>
+            ) : null}
           </ul>
           <div className="totals" style={{ paddingRight: 0 }}>
             <span>Total to pay in store</span>

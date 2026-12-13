@@ -11,6 +11,7 @@ export default function CartPage() {
   usePageTitle("Basket");
   const { lines, ready, setQuantity, remove, removed, clear, subtotal } = useSyncedCart();
   const { store } = useStore();
+  const charge = Number(store?.service_charge) || 0;
 
   if (!ready) return <Spinner />;
 
@@ -29,7 +30,7 @@ export default function CartPage() {
         </div>
       ) : (
         <div className="card">
-          <CartLines lines={lines} editable setQuantity={setQuantity} remove={remove} />
+          <CartLines lines={lines} editable setQuantity={setQuantity} remove={remove} serviceCharge={charge} />
           <div className="row spread" style={{ marginTop: "0.5rem" }}>
             <div className="row">
               <Link href="/shop" className="btn secondary">Keep shopping</Link>
@@ -43,7 +44,7 @@ export default function CartPage() {
               </button>
             </div>
             <Link href="/checkout" className="btn checkout-cta">
-              Checkout · {formatMoney(store, subtotal)} <span className="cta-arrow" aria-hidden="true">→</span>
+              Checkout · {formatMoney(store, subtotal + charge)} <span className="cta-arrow" aria-hidden="true">→</span>
             </Link>
           </div>
         </div>

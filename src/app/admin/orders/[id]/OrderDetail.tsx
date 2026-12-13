@@ -8,6 +8,7 @@ import { formatDateTime, formatMoney } from "@/lib/format";
 import type { Order, OrderStatus } from "@/lib/types";
 import { Spinner } from "@/components/Guards";
 import { StatusBadge, StatusTrail } from "@/components/StatusTrail";
+import { downloadBill } from "@/lib/bill";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -111,6 +112,12 @@ export default function OrderDetail() {
             ))}
           </tbody>
         </table>
+        {Number(order.service_charge) > 0 ? (
+          <div className="totals service-charge">
+            <span>Service charge</span>
+            <span>{formatMoney(store, Number(order.service_charge))}</span>
+          </div>
+        ) : null}
         <div className="totals">
           <span>To take in store</span>
           <span>{formatMoney(store, order.total)}</span>
@@ -138,6 +145,11 @@ export default function OrderDetail() {
         {order.status === "packed" ? (
           <button className="btn" disabled={busy} onClick={() => setStatus("collected")}>
             {busy ? "Saving…" : "Mark Collected"}
+          </button>
+        ) : null}
+        {store && order.status !== "placed" ? (
+          <button className="btn secondary" onClick={() => downloadBill(store, order).catch((e) => setError(`Could not make the bill: ${(e as Error).message}`))}>
+            Download bill (PDF)
           </button>
         ) : null}
         {order.packed_at ? <span className="muted small">Packed {formatDateTime(store, order.packed_at)}</span> : null}

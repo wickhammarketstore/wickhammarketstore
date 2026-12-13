@@ -264,9 +264,9 @@ export function FreshPromos() {
 }
 
 /** Smoothie-style expanding panels: hovering (or focusing) a panel widens it and fills it with colour. */
-/** One bold word for a category's closed panel, e.g. "Beers, Wines & Spirits" -> "WINES". */
+/** One bold word for a category's closed panel, e.g. "Beers, Wines & Cider" -> "WINES". */
 const PANEL_WORDS: Record<string, string> = {
-  "Beers, Wines & Spirits": "WINES", "Chocolate & Sweets": "SWEETS", "Biscuits & Snacks": "SNACKS",
+  "Beers, Wines & Cider": "WINES", "Beers, Wines & Spirits": "WINES", "Chocolate & Sweets": "SWEETS", "Biscuits & Snacks": "SNACKS",
   "Soft Drinks": "DRINKS", "Food Cupboard": "CUPBOARD", "Fresh & Chilled": "FRESH", "Fruit & Veg": "FRUIT",
   "Rolling Tobacco": "TOBACCO", "Vapes & Nicotine": "VAPES", "Health & Beauty": "BEAUTY", "Pet Care": "PETS",
 };

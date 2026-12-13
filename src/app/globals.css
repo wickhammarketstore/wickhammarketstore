@@ -2034,3 +2034,10 @@ body.pd-open .tabbar, body.pd-open .basket-bar { display: none !important; }
 .cat-card:hover .cc-go { background: var(--forest) !important; color: #fff !important; }
 .home-v2 > .cta-band { background-image: none !important; }
 .fresh-dots button.on { background: #9b111e !important; }
+
+/* Staff: gallery editor */
+.ag-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.ag-item { display: flex; flex-direction: column; gap: 0.6rem; margin: 0; }
+.ag-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--line); }
+.ag-item .row { gap: 0.4rem; align-items: center; }
+.totals.service-charge { font-weight: 400; font-size: 0.95em; color: var(--text); border-top: 0; padding-bottom: 0; }

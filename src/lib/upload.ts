@@ -9,7 +9,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
  * signs the upload; the file then goes straight from the browser to Cloudinary. Returns the image URL.
  * `name` (e.g. the Booker code) becomes the photo's name, so re-uploading replaces the old photo.
  */
-export async function uploadProductPhoto(file: File, name?: string): Promise<string> {
+export async function uploadProductPhoto(file: File, name?: string, kind: "product" | "gallery" = "product"): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error("Please choose an image file (JPG, PNG or WebP).");
   if (file.size > MAX_BYTES) throw new Error("That photo is over 5 MB. Please choose a smaller one.");
   const { data } = await supabase.auth.getSession();
@@ -19,7 +19,7 @@ export async function uploadProductPhoto(file: File, name?: string): Promise<str
   const signRes = await fetch("/api/cloudinary-sign", {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({ public_id: name || undefined }),
+    body: JSON.stringify({ public_id: name || undefined, kind }),
   });
   const signed = await signRes.json().catch(() => ({}));
   if (!signRes.ok) throw new Error(signed.error || `Upload not allowed (${signRes.status}).`);

@@ -153,7 +153,7 @@ export function iconForCategory(category: string | null | undefined): string {
   const rules: [RegExp, string][] = [
     [/fruit|veg/, "apple"], [/chill|dairy|milk|fresh/, "milk"], [/bak|bread/, "bread"], [/frozen|ice/, "icecream"],
     [/cupboard|grocer|tin|pantry/, "jar"], [/biscuit|snack|crisp/, "crisps"], [/chocolate|sweet|confection/, "choc"],
-    [/soft drink|drink|juice|water/, "bottle"], [/beer|wine|spirit|alcohol/, "wine"], [/coffee|tea/, "coffee"],
+    [/soft drink|drink|juice|water/, "bottle"], [/^spirits?$|whisk|vodka|gin\b|rum\b/, "glass"], [/beer|wine|cider|spirit|alcohol/, "wine"], [/coffee|tea/, "coffee"],
     [/household|clean/, "roll"], [/health|beauty|toilet|baby/, "soap"], [/pet|dog|cat/, "paw"],
     [/post|station|card|gift/, "envelope"],
   ];

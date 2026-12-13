@@ -40,12 +40,13 @@ export async function handleSignRequest(request: Request, env: SignEnv): Promise
   // 2. Are they staff? (read with their own token, so row-level security applies)
   const prof = await fetch(`${url}/rest/v1/profiles?select=role&id=eq.${encodeURIComponent(user.id)}`, { headers: { apikey: anon, authorization: auth } });
   const rows = prof.ok ? ((await prof.json()) as { role?: string }[]) : [];
-  if (rows[0]?.role !== "staff") return json(403, { error: "Only staff can upload product photos." });
+  if (rows[0]?.role !== "staff") return json(403, { error: "Only staff can upload photos." });
 
-  // 3. Sign exactly one upload into the product folder
-  let body: { public_id?: string } = {};
+  // 3. Sign exactly one upload, into the product folder or (kind "gallery") the gallery folder next to it
+  let body: { public_id?: string; kind?: string } = {};
   try { body = await request.json(); } catch { /* no body: random name */ }
-  const folder = (env.CLOUDINARY_PRODUCT_FOLDER || "products").replace(/[^a-zA-Z0-9/_-]/g, "");
+  const products = (env.CLOUDINARY_PRODUCT_FOLDER || "products").replace(/[^a-zA-Z0-9/_-]/g, "");
+  const folder = body.kind === "gallery" ? products.replace(/[^/]*$/, "gallery") : products;
   const publicId = (body.public_id || crypto.randomUUID()).toLowerCase().replace(/[^a-z0-9_-]+/g, "-").slice(0, 80) || crypto.randomUUID();
   const params: Record<string, string> = { folder, overwrite: "true", public_id: publicId, timestamp: String(Math.floor(Date.now() / 1000)) };
   const toSign = Object.keys(params).sort().map((k) => `${k}=${params[k]}`).join("&");

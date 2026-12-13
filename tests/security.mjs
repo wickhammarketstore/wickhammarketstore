@@ -110,8 +110,18 @@ try {
   });
   check("customer can place an order", !tamper.error, tamper.error?.message);
   const order = tamper.data;
-  check("order uses database price, merges duplicate lines (3 × 1.50 = 4.50)", Number(order.total) === 4.5, `total ${order.total}`);
+  const charge = Number(store.service_charge) || 0;
+  check(`order uses database price, merges duplicate lines (3 × 1.50 + ${charge.toFixed(2)} service charge)`,
+    Math.abs(Number(order.total) - (4.5 + charge)) < 0.001 && Math.abs(Number(order.service_charge ?? 0) - charge) < 0.001, `total ${order.total}`);
+  const chargeEdit = await A.c.from("orders").update({ service_charge: 0, total: 0 }).eq("id", order.id).select();
+  check("customer cannot change the service charge or total", !!chargeEdit.error || chargeEdit.data.length === 0);
   check("new order status is 'placed' with customer's name", order.status === "placed" && order.customer_name === "ZZTEST alice");
+  // --- gallery: staff may edit it, customers may not
+  const custGallery = await A.c.from("stores").update({ gallery: [] }).eq("id", store.id).select();
+  check("a customer cannot change the gallery", !!custGallery.error || custGallery.data.length === 0);
+  const staffGallery = await staff.from("stores").update({ gallery: store.gallery }).eq("id", store.id).select("gallery");
+  check("staff can save the gallery", !staffGallery.error && staffGallery.data?.length === 1, staffGallery.error?.message);
+
   const staffOrder = await staff.rpc("place_order", { p_items: [{ product_id: p1.data.id, quantity: 1 }] });
   check("staff account cannot place customer orders", !!staffOrder.error);
   const direct = await A.c.from("orders").insert({ customer_id: A.id, total: 0 }).select();
@@ -152,7 +162,7 @@ try {
   check("a customer cannot read another customer's profile", bProf.length === 0);
 
   // --- 18+ flag is snapshotted on the order line
-  const p3 = await staff.from("products").insert({ name: `${tag} Lager`, price: 5, category: "Beers, Wines & Spirits", age_restricted: true, sku: `${tag}-SKU` }).select().single();
+  const p3 = await staff.from("products").insert({ name: `${tag} Lager`, price: 5, category: "Beers, Wines & Cider", age_restricted: true, sku: `${tag}-SKU` }).select().single();
   createdProducts.push(p3.data.id);
   check("staff can save product code and 18+ flag", !p3.error && p3.data.age_restricted === true, p3.error?.message);
   const dupSku = await staff.from("products").insert({ name: `${tag} Dup`, price: 1, sku: `${tag}-SKU` }).select();
