@@ -1984,7 +1984,7 @@ body.pd-open .tabbar, body.pd-open .basket-bar { display: none !important; }
 /* Small purple sparks: offer badges, best-seller ranks, active carousel dot */
 .pcard-save { background: var(--violet-strong); box-shadow: 0 4px 10px rgba(109, 63, 224, 0.35); }
 .offer-chip { background: var(--violet-strong); }
-.fresh-dots button.on { background: var(--violet); }
+.fresh-dots button.on { background: #9b111e; } /* blood red */
 .pcard-rank { color: var(--violet-strong) !important; }
 
 /* CTA: burgundy stays, with a soft purple glow in the corner */
