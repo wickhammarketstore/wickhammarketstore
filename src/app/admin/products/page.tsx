@@ -12,7 +12,7 @@ import { GroceryIcon, iconForCategory } from "@/components/GroceryIcons";
 
 /** Products with no category, as a tile of their own. */
 const NONE = "No category";
-const TINTS = ["green", "pink", "yellow", "blue"] as const;
+const TINTS = ["green", "pink", "yellow", "lavender", "blue", "sand"] as const;
 
 type Draft = {
   id?: string;

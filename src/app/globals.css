@@ -1904,3 +1904,102 @@ body.pd-open .tabbar, body.pd-open .basket-bar { display: none !important; }
   .cust-orders { grid-template-columns: 1fr; }
   .stat-grid.cust-stat-grid { grid-template-columns: 1fr 1fr; }
 }
+
+/* Customer cards, compact: long names and emails are cut short instead of running over the edge */
+.cust-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.cust-card { gap: 8px; padding: 12px 14px; }
+.cust-avatar { width: 38px; height: 38px; font-size: 14px; }
+.cust-who { flex: 1; }
+.cust-who strong, .cust-who span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cust-nums { flex: none; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.cust-nums strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.cust-nums small { font-size: 12px; color: var(--muted); }
+.cust-foot { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 18+ department cards on the Shop page */
+.tint-grey { --tint-bg: #efeae4; --tint-ink: #3a2f2f; }
+.cc-age { font-size: 0.8rem; padding: 0.3rem 0.45rem; }
+.shop-age-note { margin: 10px 0 0; display: flex; align-items: center; gap: 6px; }
+
+/* =============================================================================
+   Accent palette (Dec 2026): forest green, sand beige and electric purple added
+   around the burgundy + gold brand. Burgundy stays for the header, footer and main
+   buttons; green carries the big feature blocks; purple is the small spark (badges,
+   markers, glows); sand is the soft background for boxes.
+   ============================================================================= */
+:root {
+  --forest: #1f3d2b; --forest-2: #2b5239; --sand: #e8dcc4; --sand-soft: #f3ecdd;
+  --violet: #8b5cf6; --violet-strong: #6d3fe0; --violet-soft: #efe9fe;
+}
+
+/* A purple spark before section headings */
+.home-v2 .home-head h2::before, .shop-v2 .cat-heading h2::before, .catpage-title h1::before { content: "✦"; color: var(--violet); font-size: 0.7em; margin-right: 0.35em; vertical-align: 0.12em; }
+.shop-v2 .cat-heading h2 .best-star { display: none; }
+
+/* Intro and welcome cards: forest green over the faded shopfront, with a purple glow */
+.home-card.has-bg::before { background:
+  radial-gradient(120% 90% at 100% 110%, rgba(139, 92, 246, 0.55) 0%, rgba(139, 92, 246, 0) 55%),
+  linear-gradient(100deg, rgba(31, 61, 43, 0.96) 0%, rgba(31, 61, 43, 0.9) 55%, rgba(31, 61, 43, 0.78) 100%); }
+.home-card.has-bg { border-color: var(--forest); color: var(--sand); }
+.home-card.has-bg .hc-bg { filter: saturate(0.3) contrast(0.9); }
+.home-card.has-bg .hc-eyebrow { color: #c9b6ff; }
+.home-v2 .home-card.has-bg .hc-title, .home-v2 .home-card.has-bg .hc-hello { color: #fff; }
+.home-card.has-bg .hc-tagline { color: var(--sand); }
+.home-card.has-bg .hc-address { color: rgba(232, 220, 196, 0.92); }
+.home-card.has-bg .hc-facts li { background: rgba(255, 255, 255, 0.1); border-color: rgba(232, 220, 196, 0.22); }
+.home-card.has-bg .hc-facts strong { color: #fff; }
+.home-card.has-bg .hc-facts small { color: rgba(232, 220, 196, 0.85); }
+.home-card.has-bg .hc-facts li svg { background: var(--sand-soft); border-radius: 8px; padding: 3px; }
+.home-card.has-bg .hc-link { color: #d9cbff; }
+.home-card.has-bg .open-chip.is-open { background: rgba(232, 220, 196, 0.95); color: var(--forest); }
+
+/* In-store services: forest green instead of a second burgundy block */
+.services-band::before { background: radial-gradient(90% 120% at 100% 0%, rgba(139, 92, 246, 0.35) 0%, rgba(139, 92, 246, 0) 55%), linear-gradient(135deg, rgba(23, 46, 32, 0.97), rgba(31, 61, 43, 0.86)); }
+.services-head p { color: var(--sand) !important; }
+
+/* Category cards: six tints, now with lavender and sand */
+.tint-lavender { --tint-bg: var(--violet-soft); --tint-ink: #3f2595; }
+.tint-sand { --tint-bg: var(--sand-soft); --tint-ink: #4a3a1f; }
+.cat-card .cc-go { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.65); }
+.cat-card:hover .cc-go { background: var(--violet); color: #fff; }
+
+/* Promo banner: green with a purple button */
+.promo-banner.tint-green { --tint-bg: var(--forest); --tint-ink: var(--sand); background: radial-gradient(70% 140% at 100% 50%, rgba(139, 92, 246, 0.45), rgba(139, 92, 246, 0) 70%), var(--forest); }
+.promo-banner.tint-green strong { color: #fff; }
+.promo-banner .pb-btn { background: var(--violet-strong); }
+
+/* Why shop local: sand panel, forest heading */
+.why-card { background: var(--sand-soft); border-color: var(--sand); }
+.why-card-title { color: var(--forest) !important; }
+.why-card .home-link { color: var(--violet-strong); }
+
+/* Find us: sand hours box, green signpost frame */
+.home-v2 .hours { background: var(--sand-soft); border-color: var(--sand); border-top-color: var(--forest); }
+.home-v2 .visit-where .signpost { background: var(--sand-soft); border-color: var(--sand); }
+
+/* Shop and category page headers: forest green with a purple glow (like a night garden) */
+.catpage-head, .shop-v2 .shop-head { background: radial-gradient(80% 160% at 100% 100%, rgba(139, 92, 246, 0.6) 0%, rgba(139, 92, 246, 0) 60%), var(--forest) !important; border-color: var(--forest) !important; }
+.catpage-title h1 { color: #fff !important; }
+.catpage-title p { color: var(--sand) !important; }
+.catpage-icon { background: var(--sand-soft) !important; }
+.catpage-chip.active { background: var(--forest); border-color: var(--forest); }
+
+/* Small purple sparks: offer badges, best-seller ranks, active carousel dot */
+.pcard-save { background: var(--violet-strong); box-shadow: 0 4px 10px rgba(109, 63, 224, 0.35); }
+.offer-chip { background: var(--violet-strong); }
+.fresh-dots button.on { background: var(--violet); }
+.pcard-rank { color: var(--violet-strong) !important; }
+
+/* CTA: burgundy stays, with a soft purple glow in the corner */
+.home-v2 > .cta-band { background-image: radial-gradient(60% 120% at 100% 100%, rgba(139, 92, 246, 0.4), rgba(139, 92, 246, 0) 70%) !important; }
+
+/* Staff portal: coloured initials, coloured tops on stat tiles */
+.cust-avatar.tone-0 { background: var(--forest); color: var(--sand); }
+.cust-avatar.tone-1 { background: var(--violet-soft); color: #3f2595; }
+.cust-avatar.tone-2 { background: var(--sand); color: #4a3a1f; }
+.cust-avatar.tone-3 { background: color-mix(in srgb, var(--brand) 14%, #fff); color: var(--brand); }
+.cust-card:hover { border-color: var(--violet); }
+.stat-grid .stat-tile { border-top: 4px solid var(--forest); }
+.stat-grid .stat-tile:nth-child(2) { border-top-color: var(--violet); }
+.stat-grid .stat-tile:nth-child(3) { border-top-color: var(--accent); }
+.stat-grid .stat-tile:nth-child(4) { border-top-color: var(--brand); }
+.cust-stats > span, .cust-favs { background: transparent; }

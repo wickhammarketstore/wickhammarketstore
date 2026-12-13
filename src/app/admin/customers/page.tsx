@@ -6,7 +6,7 @@ import { useStore, usePageTitle } from "@/lib/store-config";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { Spinner } from "@/components/Guards";
 import Link from "next/link";
-import { type Customer, signInLabel, initials, customerHref } from "@/lib/customers";
+import { type Customer, signInLabel, initials, customerHref, avatarTone } from "@/lib/customers";
 
 type Filter = "all" | "ordered" | "never" | "google";
 
@@ -86,22 +86,21 @@ export default function AdminCustomersPage() {
           {shown.map((c) => (
             <Link key={c.id} href={customerHref(c.id)} className="cust-card">
               <span className="cust-top">
-                <span className="cust-avatar" aria-hidden="true">{initials(c)}</span>
+                <span className={`cust-avatar tone-${avatarTone(c.id)}`} aria-hidden="true">{initials(c)}</span>
                 <span className="cust-who">
-                  <strong>{c.full_name || "No name given"}</strong>
-                  <span className="muted small">{c.email}</span>
-                  {c.phone ? <span className="muted small">{c.phone}</span> : null}
+                  <strong title={c.full_name ?? undefined}>{c.full_name || "No name given"}</strong>
+                  <span className="muted small" title={c.email}>{c.email}</span>
+                </span>
+                <span className="cust-nums">
+                  <strong>{formatMoney(store, c.total_spent)}</strong>
+                  <small>{c.order_count} order{c.order_count === 1 ? "" : "s"}</small>
                 </span>
               </span>
-              <span className="cust-stats">
-                <span><strong>{c.order_count}</strong><small>order{c.order_count === 1 ? "" : "s"}</small></span>
-                <span><strong>{formatMoney(store, c.total_spent)}</strong><small>spent</small></span>
-              </span>
               <span className="cust-foot muted small">
-                <span>{signInLabel(c.sign_in)} · joined {formatDateTime(store, c.joined_at).split(",")[0]}</span>
-                <span>{c.last_order_at ? "Last order " + formatDateTime(store, c.last_order_at).split(",")[0] : "No orders yet"}</span>
+                {signInLabel(c.sign_in)} · joined {formatDateTime(store, c.joined_at).split(",")[0]}
+                {c.last_order_at ? " · last order " + formatDateTime(store, c.last_order_at).split(",")[0] : ""}
+                {c.phone ? " · " + c.phone : ""}
               </span>
-              <span className="cust-go">View details →</span>
             </Link>
           ))}
         </div>

@@ -10,7 +10,7 @@ import { ProductDetail } from "@/components/ProductDetail";
 import type { Offer, Product } from "@/lib/types";
 import { PRODUCT_COLUMNS, fetchBestSellerIds, isOnOffer, offerBadge, offerCovers, useOffers } from "@/lib/offers";
 import { OfferCards } from "@/components/Offers";
-import { CategoryCards, MoreDepartments, AGE_ONLY } from "@/components/HomeBlocks";
+import { CategoryCards, AGE_ONLY } from "@/components/HomeBlocks";
 import { Spinner } from "@/components/Guards";
 import { GroceryIcon } from "@/components/GroceryIcons";
 import { categoryHref } from "@/lib/format";
@@ -215,8 +215,8 @@ function Catalog() {
 
           <section className="cat-section" aria-labelledby="all-cats">
             <div className="cat-heading"><h2 id="all-cats">Shop by category</h2><span className="muted small">{categoryOrder.length} departments</span></div>
-            <CategoryCards categories={mainCats} counts={counts} />
-            {ageCats.length ? <MoreDepartments categories={ageCats} heading="Age-restricted (18+)" counts={counts} /> : null}
+            <CategoryCards categories={[...mainCats, ...ageCats]} counts={counts} />
+            {ageCats.length ? <p className="muted small shop-age-note"><span className="age-badge">18+</span> Photo ID needed when you collect age-restricted items.</p> : null}
             {counts.get(OTHER) ? <p className="muted small">Plus {counts.get(OTHER)} other products: search above to find them.</p> : null}
           </section>
         </>

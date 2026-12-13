@@ -63,7 +63,7 @@ export function FreshHero() {
 
   useEffect(() => {
     if (n < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => { if (!paused.current && document.visibilityState === "visible") setI((x) => (x + 1) % n); }, 5200);
+    const t = setInterval(() => { if (!paused.current && document.visibilityState === "visible") setI((x) => (x + 1) % n); }, 2500); // long enough for the basket to fill
     return () => clearInterval(t);
   }, [n]);
 

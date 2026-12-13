@@ -15,7 +15,7 @@ export const AGE_ONLY = /cigar|tobacco|vape|nicotine/i;
 
 const shopLink = categoryHref;
 const cardLabel = (store: Store | null, c: string) => store?.category_cards?.[c]?.label ?? c;
-const TINTS = ["green", "pink", "yellow", "blue"] as const;
+const TINTS = ["green", "pink", "yellow", "lavender", "blue", "sand"] as const;
 
 /** Phones, signed out: who we are, open now, address, two quick facts and a link to "Why shop local". */
 export function StoreIntro() {
@@ -89,14 +89,15 @@ export function CategoryCards({ categories, counts }: { categories: string[]; /*
       {categories.map((c, k) => {
         const note = store?.category_cards?.[c]?.note;
         return (
-          <Link key={c} href={shopLink(c)} className={`cat-card tint-${TINTS[k % TINTS.length]}`}>
+          <Link key={c} href={shopLink(c)} className={`cat-card ${AGE_ONLY.test(c) ? "tint-grey" : `tint-${TINTS[k % TINTS.length]}`}`}>
             <span className="cc-top">
-              <GroceryIcon name={iconForCategory(c)} size={40} className="cc-icon" />
+              {/* Tobacco and vapes: no picture (UK rules), only the 18+ mark */}
+              {AGE_ONLY.test(c) ? <span className="age-badge cc-age">18+</span> : <GroceryIcon name={iconForCategory(c)} size={40} className="cc-icon" />}
               <span className="cc-go" aria-hidden="true">→</span>
             </span>
             <span className="cc-name">{cardLabel(store, c)}</span>
             {note ? <span className="cc-note">{note}</span> : null}
-            {counts?.get(c) ? <span className="cc-count">{counts.get(c)} products</span> : null}
+            {counts?.get(c) ? <span className="cc-count">{counts.get(c)} product{counts.get(c) === 1 ? "" : "s"}</span> : null}
           </Link>
         );
       })}

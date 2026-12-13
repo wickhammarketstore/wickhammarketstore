@@ -24,3 +24,10 @@ export function initials(c: Pick<Customer, "full_name" | "email">): string {
 }
 
 export const customerHref = (id: string) => `/admin/customer?id=${id}`;
+
+/** A steady colour (0-3) per customer for their initials. */
+export function avatarTone(id: string): number {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % 4;
+}

@@ -7,7 +7,7 @@ import { supabase, errorMessage } from "@/lib/supabase";
 import { useStore, usePageTitle } from "@/lib/store-config";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import type { Order } from "@/lib/types";
-import { type Customer, signInLabel, initials } from "@/lib/customers";
+import { type Customer, signInLabel, initials, avatarTone } from "@/lib/customers";
 import { Spinner } from "@/components/Guards";
 import { StatusBadge } from "@/components/StatusTrail";
 
@@ -76,7 +76,7 @@ function CustomerView() {
       <Link href="/admin/customers" className="link-button">← All customers</Link>
 
       <section className="card cust-profile">
-        <span className="cust-avatar big" aria-hidden="true">{initials(customer)}</span>
+        <span className={`cust-avatar big tone-${avatarTone(customer.id)}`} aria-hidden="true">{initials(customer)}</span>
         <div className="cust-profile-main">
           <h1>{customer.full_name || "No name given"}</h1>
           <div className="cust-contact">
@@ -94,7 +94,7 @@ function CustomerView() {
 
       <div className="stat-grid cust-stat-grid">
         <div className="stat-tile"><span className="stat-label">Orders</span><strong className="stat-value">{orders?.length ?? "…"}</strong><span className="muted small">{stats.open ? `${stats.open} not collected yet` : "all collected"}</span></div>
-        <div className="stat-tile"><span className="stat-label">Total spent</span><strong className="stat-value">{formatMoney(store, stats.spent)}</strong><span className="muted small">{stats.itemCount} items</span></div>
+        <div className="stat-tile"><span className="stat-label">Total spent</span><strong className="stat-value">{formatMoney(store, stats.spent)}</strong><span className="muted small">{stats.itemCount} item{stats.itemCount === 1 ? "" : "s"}</span></div>
         <div className="stat-tile"><span className="stat-label">Average order</span><strong className="stat-value">{formatMoney(store, stats.average)}</strong></div>
         <div className="stat-tile"><span className="stat-label">First order</span><strong className="stat-value small-value">{stats.first ? date(stats.first).split(",")[0] : "—"}</strong><span className="muted small">{customer.last_order_at ? `last ${date(customer.last_order_at).split(",")[0]}` : ""}</span></div>
       </div>
