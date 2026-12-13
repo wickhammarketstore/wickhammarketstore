@@ -117,7 +117,7 @@ try {
 
   await step("Signed-in home shows a cover image and the main options", async () => {
     await cust.locator(".cover").waitFor({ timeout: T });
-    for (const t of ["Start shopping", "My orders", "Basket"]) await cust.locator(".option", { hasText: t }).first().waitFor({ timeout: T });
+    for (const t of ["Start shopping", "My orders", "Find us"]) await cust.locator(".option", { hasText: t }).first().waitFor({ timeout: T });
   });
 
   await step("Signed-in home links to the Why shop local page", async () => {

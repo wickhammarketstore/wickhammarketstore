@@ -64,10 +64,11 @@ export function cloudinaryImage(
  * Product pack shot: supplier photos often carry a thin frame line on the edges, so shave 3%,
  * trim the plain background, then pad back to a square on white (white blends into the card).
  */
-export function productImage(url: string, width: number): string {
+export function productImage(url: string, width: number, edges: "normal" | "tight" = "normal"): string {
   const marker = "/image/upload/";
   if (!url.includes("res.cloudinary.com") || !url.includes(marker)) return url;
   const [base, rest] = url.split(marker);
   if (/^(c_|w_|h_|f_|q_|t_|e_)/.test(rest)) return url;
-  return `${base}${marker}c_crop,w_0.97,h_0.97,g_north_west/e_trim:20/c_pad,w_${width},h_${width},b_white/f_auto,q_auto/${rest}`;
+  const crop = edges === "tight" ? "c_crop,w_0.92,h_0.92,g_center" : "c_crop,w_0.97,h_0.97,g_north_west";
+  return `${base}${marker}${crop}/e_trim:20/c_pad,w_${width},h_${width},b_white/f_auto,q_auto/${rest}`;
 }

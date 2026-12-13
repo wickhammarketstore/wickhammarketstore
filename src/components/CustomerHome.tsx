@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
-import { useCart } from "@/lib/cart";
 import { useStore } from "@/lib/store-config";
 import { cloudinaryImage, formatMoney } from "@/lib/format";
 import type { Order } from "@/lib/types";
@@ -20,7 +19,6 @@ export function CustomerHome() {
   const { store, design } = useStore();
   const { user, profile, role } = useAuth();
   const isStaff = role === "staff";
-  const { count } = useCart();
   const [openOrders, setOpenOrders] = useState<Order[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
 
@@ -83,7 +81,7 @@ export function CustomerHome() {
         </section>
       ) : null}
 
-      <section className="options">
+      <section className="options options-home">
         <Link href="/shop" className="option option-primary">
           <span className="option-icon"><Icon name="shop" /></span>
           <span className="option-title">Start shopping</span>
@@ -96,18 +94,11 @@ export function CustomerHome() {
             <span className="option-text">Orders, products, offers and invoice import.</span>
           </Link>
         ) : (
-          <>
-            <Link href="/orders" className="option">
-              <span className="option-icon"><Icon name="orders" /></span>
-              <span className="option-title">My orders</span>
-              <span className="option-text">Track your orders and see when they&apos;re ready.</span>
-            </Link>
-            <Link href="/cart" className="option">
-              <span className="option-icon"><Icon name="basket" /></span>
-              <span className="option-title">Basket{count ? ` (${count})` : ""}</span>
-              <span className="option-text">{count ? "Review your basket and place your order." : "Your basket is empty for now."}</span>
-            </Link>
-          </>
+          <Link href="/orders" className="option">
+            <span className="option-icon"><Icon name="orders" /></span>
+            <span className="option-title">My orders</span>
+            <span className="option-text">Track your orders and see when they&apos;re ready.</span>
+          </Link>
         )}
         {store.address ? (
           <a href="#find-us" className="option">
@@ -117,21 +108,6 @@ export function CustomerHome() {
           </a>
         ) : null}
       </section>
-
-      {store.why_shop?.length ? (
-        <section className="why-promo-wrap">
-          <Link href="/why-shop-local" className="why-promo">
-            {store.why_shop[0]?.image ? (
-              <img src={cloudinaryImage(store.why_shop[0].image, { width: 500, height: 300, crop: "fill" })} alt="" />
-            ) : null}
-            <span className="why-promo-text">
-              <span className="why-promo-title">Why shop local?</span>
-              <span>Everything in one trip, your Post Office on the High Street, and orders ready when you are.</span>
-            </span>
-            <span className="why-promo-go">Find out more →</span>
-          </Link>
-        </section>
-      ) : null}
 
       {design !== "fresh" ? (
         <section className="band band-paper">
@@ -163,6 +139,21 @@ export function CustomerHome() {
       <section className="section">
         <VisitUs />
       </section>
+
+      {store.why_shop?.length ? (
+        <section className="why-promo-wrap">
+          <Link href="/why-shop-local" className="why-promo">
+            {store.why_shop[0]?.image ? (
+              <img src={cloudinaryImage(store.why_shop[0].image, { width: 500, height: 300, crop: "fill" })} alt="" />
+            ) : null}
+            <span className="why-promo-text">
+              <span className="why-promo-title">Why shop local?</span>
+              <span>Everything in one trip, your Post Office on the High Street, and orders ready when you are.</span>
+            </span>
+            <span className="why-promo-go">Find out more →</span>
+          </Link>
+        </section>
+      ) : null}
     </div>
   );
 }

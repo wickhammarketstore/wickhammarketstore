@@ -38,7 +38,8 @@ export interface Store {
    * Optional image per category for the home "Shop by category" tiles.
    * A string is a full-bleed photo; { image, cutout: true } is a cut-out shown where the icon goes.
    */
-  category_images: Record<string, string | { image: string; cutout?: boolean }>;
+  /** Per category: a photo URL, a cut-out, or a few product pack shots (fanned on the tile). */
+  category_images: Record<string, string | { image: string; cutout?: boolean } | { products: string[] }>;
   /** In-store services (Post Office, lottery, PayPoint...) */
   services: { icon?: string; title: string; text?: string; /** photo tile instead of the icon */ image?: string }[];
   currency: string;

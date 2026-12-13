@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useStore } from "@/lib/store-config";
 import { AnimatePresence, motion } from "motion/react";
 import { GroceryIcon, iconForCategory, pastelFor } from "./GroceryIcons";
-import { cloudinaryImage } from "@/lib/format";
+import { cloudinaryImage, productImage } from "@/lib/format";
+import type { Store } from "@/lib/types";
 
 type Slide = {
   word: string; title: string; text?: string; bg?: string; items?: string[]; image?: string;
@@ -156,11 +157,27 @@ export function FreshHero() {
   );
 }
 
-/** A category's image setting, normalised: full-bleed photo, cut-out, or none (drawn icon). */
-function categoryImage(store: { category_images?: Record<string, string | { image: string; cutout?: boolean }> } | null, c: string) {
+/** A category's image setting, normalised: full-bleed photo, cut-out, product pack shots, or none (drawn icon). */
+function categoryImage(store: { category_images?: Store["category_images"] } | null, c: string) {
   const v = store?.category_images?.[c];
   if (!v) return null;
-  return typeof v === "string" ? { image: v, cutout: false } : { image: v.image, cutout: !!v.cutout };
+  if (typeof v === "string") return { image: v, cutout: false };
+  if ("products" in v) return v.products.length ? { image: v.products[0], cutout: true, products: v.products } : null;
+  return { image: v.image, cutout: !!v.cutout };
+}
+
+/** Tobacco and vape categories: no product pictures (UK advertising rules), just an 18+ label. */
+const AGE_ONLY = /cigar|tobacco|vape|nicotine/i;
+
+/** Up to three pack shots fanned across a tile; their white backgrounds blend into the tile colour. */
+function PackShots({ urls, size }: { urls: string[]; size: number }) {
+  return (
+    <span className="pack-shots" aria-hidden="true">
+      {urls.slice(0, 3).map((u, k) => (
+        <img key={u} className={`pack-shot pack-shot-${k}`} src={productImage(u, size, "tight")} alt="" loading="lazy" decoding="async" />
+      ))}
+    </span>
+  );
 }
 
 /** Pastel category tiles with drawn icons. */
@@ -180,11 +197,14 @@ export function FreshCategories({ categories, title = "Shop by category" }: { ca
           <Link key={c} href={`/shop?category=${encodeURIComponent(c)}`} className={`fresh-cat ${k === 0 ? "main" : ""} ${pic && !pic.cutout ? "has-photo" : ""}`} style={{ background: pastelFor(c) }}>
             {pic && !pic.cutout ? (
               <img className="fresh-cat-photo" src={cloudinaryImage(pic.image, { width: k === 0 ? 900 : 480, height: k === 0 ? 420 : 360, crop: "fill" })} alt="" loading="lazy" decoding="async" />
+            ) : pic?.products ? (
+              <PackShots urls={pic.products} size={240} />
             ) : pic ? (
               <img className="fresh-cat-icon fresh-cat-cutout" src={pic.image} alt="" loading="lazy" decoding="async" />
             ) : (
               <GroceryIcon name={iconForCategory(c)} size={84} className="fresh-cat-icon" />
             )}
+            {AGE_ONLY.test(c) ? <span className="age-badge fresh-cat-age">18+</span> : null}
             <span className="fresh-cat-name">{c}</span>
             <span className="fresh-cat-go" aria-hidden="true">→</span>
           </Link>
@@ -266,7 +286,9 @@ export function FreshCategoryPanels({ categories }: { categories: string[] }) {
           onMouseEnter={() => setOpen(k)} onFocus={() => setOpen(k)}>
           <span className="fp-word" aria-hidden="true" style={{ "--len": panelWord(c).length } as CSSProperties}>{panelWord(c)}</span>
           <span className="fp-num">{String(k + 1).padStart(2, "0")}</span>
-          {categoryImage(store, c)?.cutout ? (
+          {categoryImage(store, c)?.products ? (
+            <PackShots urls={categoryImage(store, c)!.products!} size={320} />
+          ) : categoryImage(store, c)?.cutout ? (
             <img className="fp-icon fp-cutout" src={categoryImage(store, c)!.image} alt="" loading="lazy" decoding="async" />
           ) : categoryImage(store, c) ? (
             <img className="fp-photo" src={cloudinaryImage(categoryImage(store, c)!.image, { width: 760, height: 520, crop: "fill" })} alt="" loading="lazy" decoding="async" />

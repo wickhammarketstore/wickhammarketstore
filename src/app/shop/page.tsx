@@ -228,7 +228,8 @@ function Catalog() {
           </motion.div>
         </AnimatePresence>
         <div className="shop-hero-inner">
-          <h1>{heading}</h1>
+          {/* The big word above already names the category, so the heading is only shown for offers. */}
+          <h1 className={pickedOffer ? undefined : "sr-only"}>{heading}</h1>
           <p className="shop-hero-sub">
             {pickedOffer?.subtitle ? pickedOffer.subtitle + " · " : ""}
             {products ? `${category === "All" ? products.length : special ? specialItems.length : counts.get(category) ?? 0} products` : "Loading…"} · Order online, pay and collect in store
