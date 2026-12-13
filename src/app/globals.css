@@ -1571,3 +1571,39 @@ body.pd-open .tabbar, body.pd-open .basket-bar { display: none !important; }
 }
 .cell-label { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
 .customers-table td.hide-sm { font-size: 0.9rem; }
+
+/* ---- Signed-in home (Fresh): welcome strip under the basket hero ---- */
+.welcome-strip { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem 1.2rem; flex-wrap: wrap; margin: 1.4rem 0 0.4rem; padding: 0.9rem 1.2rem; background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.welcome-strip h2 { margin: 0; font-size: clamp(1.15rem, 3.4vw, 1.5rem); }
+.ws-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.ws-link { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.9rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, #fff); color: var(--brand); font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+.ws-link svg { width: 18px; height: 18px; }
+.ws-link:hover { background: color-mix(in srgb, var(--accent) 26%, #fff); }
+.fresh-home .open-orders { margin-top: 0.6rem; }
+.fresh-home > .why-promo-wrap { margin-top: 1.25rem; }
+
+/* ---- Category panels: rows of six; product pictures only on the open panel ---- */
+.fresh-panel-rows { display: grid; gap: 10px; }
+.fresh-panel .pack-shots { opacity: 0; transform: scale(0.85); transition: opacity 0.4s ease, transform 0.55s cubic-bezier(.3, 1.4, .5, 1); }
+.fresh-panel.open .pack-shots { opacity: 1; transform: none; }
+.fp-age { position: absolute; top: 0.95rem; right: 1.1rem; z-index: 1; }
+
+/* Phones and tablets: the same panels, stacked. Closed = a bar with the big word; open = the picture. */
+@media (max-width: 900px) {
+  .fresh-panel-rows { gap: 8px; }
+  .fresh-panels { display: flex !important; flex-direction: column; height: auto !important; gap: 8px; }
+  .fresh-panel { flex: none !important; height: 66px; padding: 1rem 1.1rem; border-radius: 18px; transition: height 0.5s cubic-bezier(.2, .8, .2, 1), background-color 0.4s ease, box-shadow 0.3s; }
+  .fresh-panel.open { height: 236px; }
+  .fresh-panel .fp-word {
+    writing-mode: horizontal-tb; left: 3.4rem; right: 3.2rem; bottom: auto; top: 50%; transform: translateY(-50%);
+    text-align: left; font-size: min(2.3rem, calc(82vw / var(--len, 6))); line-height: 1;
+  }
+  .fresh-panel.open .fp-word { opacity: 0; transform: translateY(10px); }
+  .fresh-panel:not(.open) .fp-num { top: 50%; transform: translateY(-50%); }
+  .fresh-panel:not(.open)::after { content: "+"; position: absolute; right: 1.1rem; top: 50%; transform: translateY(-50%); font-size: 1.4rem; font-weight: 700; color: var(--brand); opacity: 0.7; }
+  .fresh-panel:not(.open) .fp-age { top: 50%; transform: translateY(-50%); right: 2.6rem; }
+  .fresh-panel .fp-icon { width: 36%; max-width: 130px; }
+  .fresh-panel .pack-shots { width: 52%; height: 62%; right: 5%; top: 10%; }
+  .fresh-panel.open .fp-name { font-size: 1.2rem; max-width: 60%; }
+}
+@media (prefers-reduced-motion: reduce) { .fresh-panel, .fresh-panel .pack-shots { transition: none; } }

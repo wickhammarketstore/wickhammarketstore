@@ -12,7 +12,7 @@ import { VisitUs } from "./VisitUs";
 import { Icon } from "./Icon";
 import { Lifestyle } from "./Lifestyle";
 import { HomeOffers } from "./Offers";
-import { FreshHero, FreshCategories, FreshPromos } from "./Fresh";
+import { FreshHero, FreshCategoryPanels } from "./Fresh";
 
 /** Signed-in customer home: cover photo, then the main options. */
 export function CustomerHome() {
@@ -50,6 +50,63 @@ export function CustomerHome() {
   if (!store) return null;
   const firstName = (profile?.full_name || "").trim().split(/\s+/)[0];
 
+  const openOrderList = openOrders.length ? (
+    <section className="open-orders">
+      {openOrders.map((o) => (
+        <Link key={o.id} href="/orders" className="open-order card">
+          <span>
+            <strong>Order #{o.order_number}</strong>
+            <span className="muted small"> · {formatMoney(store, o.total)} to pay in store</span>
+          </span>
+          <StatusBadge status={o.status} />
+        </Link>
+      ))}
+    </section>
+  ) : null;
+
+  const whyShopLocal = store.why_shop?.length ? (
+    <section className="why-promo-wrap">
+      <Link href="/why-shop-local" className="why-promo">
+        {store.why_shop[0]?.image ? (
+          <img src={cloudinaryImage(store.why_shop[0].image, { width: 500, height: 300, crop: "fill" })} alt="" />
+        ) : null}
+        <span className="why-promo-text">
+          <span className="why-promo-title">Why shop local?</span>
+          <span>Everything in one trip, your Post Office on the High Street, and orders ready when you are.</span>
+        </span>
+        <span className="why-promo-go">Find out more →</span>
+      </Link>
+    </section>
+  ) : null;
+
+  // Fresh design: the same animated basket hero and category panels as the signed-out page.
+  if (design === "fresh") {
+    return (
+      <div className="home fresh-landing fresh-home">
+        <FreshHero />
+        <section className="welcome-strip">
+          <h2>{firstName ? `Welcome back, ${firstName}` : `Welcome to ${store.name}`}</h2>
+          <nav className="ws-links" aria-label="Your account">
+            {isStaff ? (
+              <Link href="/admin" className="ws-link"><Icon name="orders" /> Staff portal</Link>
+            ) : (
+              <Link href="/orders" className="ws-link"><Icon name="orders" /> My orders</Link>
+            )}
+            {store.address ? <a href="#find-us" className="ws-link"><Icon name="pin" /> Find us</a> : null}
+          </nav>
+        </section>
+        {openOrderList}
+        <HomeOffers />
+        <section className="section">
+          <div className="fresh-cats-head"><h2>Shop by category</h2><Link href="/shop" className="fresh-link">View all →</Link></div>
+          <FreshCategoryPanels categories={orderedCategories} />
+        </section>
+        <section className="section"><VisitUs /></section>
+        {whyShopLocal}
+      </div>
+    );
+  }
+
   return (
     <div className="home">
       <section className="cover">
@@ -67,19 +124,7 @@ export function CustomerHome() {
         </div>
       </section>
 
-      {openOrders.length ? (
-        <section className="open-orders">
-          {openOrders.map((o) => (
-            <Link key={o.id} href="/orders" className="open-order card">
-              <span>
-                <strong>Order #{o.order_number}</strong>
-                <span className="muted small"> · {formatMoney(store, o.total)} to pay in store</span>
-              </span>
-              <StatusBadge status={o.status} />
-            </Link>
-          ))}
-        </section>
-      ) : null}
+      {openOrderList}
 
       <section className="options options-home">
         <Link href="/shop" className="option option-primary">
@@ -109,21 +154,13 @@ export function CustomerHome() {
         ) : null}
       </section>
 
-      {design !== "fresh" ? (
-        <section className="band band-paper">
-          <div className="band-inner">
-            <Lifestyle />
-          </div>
-        </section>
-      ) : null}
+      <section className="band band-paper">
+        <div className="band-inner">
+          <Lifestyle />
+        </div>
+      </section>
 
-      {design === "fresh" ? (
-        <>
-          <HomeOffers />
-          <section className="section"><FreshCategories categories={orderedCategories} /></section>
-          <section className="section"><FreshPromos /></section>
-        </>
-      ) : orderedCategories.length ? (
+      {orderedCategories.length ? (
         <section className="section">
           <h2 className="section-title left">Shop by category</h2>
           <div className="category-tiles">
@@ -140,20 +177,7 @@ export function CustomerHome() {
         <VisitUs />
       </section>
 
-      {store.why_shop?.length ? (
-        <section className="why-promo-wrap">
-          <Link href="/why-shop-local" className="why-promo">
-            {store.why_shop[0]?.image ? (
-              <img src={cloudinaryImage(store.why_shop[0].image, { width: 500, height: 300, crop: "fill" })} alt="" />
-            ) : null}
-            <span className="why-promo-text">
-              <span className="why-promo-title">Why shop local?</span>
-              <span>Everything in one trip, your Post Office on the High Street, and orders ready when you are.</span>
-            </span>
-            <span className="why-promo-go">Find out more →</span>
-          </Link>
-        </section>
-      ) : null}
+      {whyShopLocal}
     </div>
   );
 }

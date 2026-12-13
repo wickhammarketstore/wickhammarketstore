@@ -103,7 +103,6 @@ function FreshLanding() {
       <section className="section">
         <div className="fresh-cats-head"><h2>Shop by category</h2><a href="/shop" className="fresh-link">View all →</a></div>
         <Reveal><FreshCategoryPanels categories={(store.featured_categories ?? []).slice(0, 6)} /></Reveal>
-        <div className="cats-mobile"><FreshCategories categories={store.featured_categories ?? []} title="" /></div>
       </section>
       <section className="section"><Reveal><FreshPromos /></Reveal></section>
       <section className="section"><Reveal><VisitUs /></Reveal></section>

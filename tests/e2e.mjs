@@ -115,9 +115,10 @@ try {
     await cust.locator('.site-header a:has-text("My orders")').waitFor({ timeout: T });
   });
 
-  await step("Signed-in home shows a cover image and the main options", async () => {
-    await cust.locator(".cover").waitFor({ timeout: T });
-    for (const t of ["Start shopping", "My orders", "Find us"]) await cust.locator(".option", { hasText: t }).first().waitFor({ timeout: T });
+  await step("Signed-in home shows the basket hero, welcome strip and category panels", async () => {
+    await cust.locator(".fresh-hero, .cover").first().waitFor({ timeout: T });
+    for (const t of ["My orders", "Find us"]) await cust.locator(".ws-link, .option", { hasText: t }).first().waitFor({ timeout: T });
+    await cust.locator(".fresh-panel, .category-tile").first().waitFor({ timeout: T });
   });
 
   await step("Signed-in home links to the Why shop local page", async () => {

@@ -268,36 +268,81 @@ export function FreshPromos() {
 const PANEL_WORDS: Record<string, string> = {
   "Beers, Wines & Spirits": "WINES", "Chocolate & Sweets": "SWEETS", "Biscuits & Snacks": "SNACKS",
   "Soft Drinks": "DRINKS", "Food Cupboard": "CUPBOARD", "Fresh & Chilled": "FRESH", "Fruit & Veg": "FRUIT",
+  "Rolling Tobacco": "TOBACCO", "Vapes & Nicotine": "VAPES", "Health & Beauty": "BEAUTY", "Pet Care": "PETS",
 };
 function panelWord(c: string) {
   return (PANEL_WORDS[c] ?? c.split(/[\s,&]+/)[0]).toUpperCase();
 }
 
-export function FreshCategoryPanels({ categories }: { categories: string[] }) {
-  const [open, setOpen] = useState(0);
+/** Phones and tablets show the panels as a stacked list: the first tap opens a panel, the next one follows it. */
+const STACKED = "(max-width: 900px)";
+
+/** One row of expanding panels. `start` keeps the numbering running across rows. */
+function PanelRow({ categories, start, open, setOpen }: { categories: string[]; start: number; open: number; setOpen: (k: number) => void }) {
   const { store } = useStore();
-  if (!categories.length) return null;
   return (
-    <div className="fresh-panels" onMouseLeave={() => setOpen(0)}>
-      {categories.map((c, k) => (
-        <Link key={c} href={`/shop?category=${encodeURIComponent(c)}`}
-          className={`fresh-panel ${k === open ? "open" : ""} ${categoryImage(store, c) && !categoryImage(store, c)!.cutout ? "has-photo" : ""}`}
-          style={{ "--tint": pastelFor(c) } as CSSProperties}
-          onMouseEnter={() => setOpen(k)} onFocus={() => setOpen(k)}>
-          <span className="fp-word" aria-hidden="true" style={{ "--len": panelWord(c).length } as CSSProperties}>{panelWord(c)}</span>
-          <span className="fp-num">{String(k + 1).padStart(2, "0")}</span>
-          {categoryImage(store, c)?.products ? (
-            <PackShots urls={categoryImage(store, c)!.products!} size={320} />
-          ) : categoryImage(store, c)?.cutout ? (
-            <img className="fp-icon fp-cutout" src={categoryImage(store, c)!.image} alt="" loading="lazy" decoding="async" />
-          ) : categoryImage(store, c) ? (
-            <img className="fp-photo" src={cloudinaryImage(categoryImage(store, c)!.image, { width: 760, height: 520, crop: "fill" })} alt="" loading="lazy" decoding="async" />
-          ) : (
-            <GroceryIcon name={iconForCategory(c)} size={160} className="fp-icon" />
-          )}
-          <span className="fp-name">{c}</span>
-          <span className="fp-go">View more <span aria-hidden="true">→</span></span>
-        </Link>
+    <div className="fresh-panels" onMouseLeave={() => { if (!window.matchMedia(STACKED).matches) setOpen(0); }}>
+      {categories.map((c, k) => {
+        const pic = categoryImage(store, c);
+        return (
+          <Link key={c} href={`/shop?category=${encodeURIComponent(c)}`}
+            className={`fresh-panel ${k === open ? "open" : ""} ${pic && !pic.cutout ? "has-photo" : ""}`}
+            style={{ "--tint": pastelFor(c) } as CSSProperties}
+            aria-label={`${c}: view products`}
+            onMouseEnter={() => { if (!window.matchMedia(STACKED).matches) setOpen(k); }}
+            onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setOpen(k); }}
+            onClick={(e) => { if (k !== open) { e.preventDefault(); setOpen(k); } }}>
+            <span className="fp-word" aria-hidden="true" style={{ "--len": panelWord(c).length } as CSSProperties}>{panelWord(c)}</span>
+            <span className="fp-num">{String(start + k + 1).padStart(2, "0")}</span>
+            {AGE_ONLY.test(c) ? <span className="age-badge fp-age">18+</span> : null}
+            {pic?.products ? (
+              <PackShots urls={pic.products} size={320} />
+            ) : pic?.cutout ? (
+              <img className="fp-icon fp-cutout" src={pic.image} alt="" loading="lazy" decoding="async" />
+            ) : pic ? (
+              <img className="fp-photo" src={cloudinaryImage(pic.image, { width: 760, height: 520, crop: "fill" })} alt="" loading="lazy" decoding="async" />
+            ) : (
+              <GroceryIcon name={iconForCategory(c)} size={160} className="fp-icon" />
+            )}
+            <span className="fp-name">{c}</span>
+            <span className="fp-go">View more <span aria-hidden="true">→</span></span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Expanding category panels in rows of six (one stacked list on phones). */
+export function FreshCategoryPanels({ categories, perRow = 6 }: { categories: string[]; perRow?: number }) {
+  // Open panel per row. Side by side every row has one open; stacked (phones) only one in the whole list.
+  const [opens, setOpens] = useState<number[]>([]);
+  const [stacked, setStacked] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(STACKED);
+    const update = () => { setStacked(mq.matches); setOpens([]); };
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  if (!categories.length) return null;
+  const openIn = (row: number) => opens[row] ?? (stacked && row > 0 ? -1 : 0);
+  const setOpenIn = (row: number) => (k: number) =>
+    setOpens((prev) => stacked
+      ? Array.from({ length: Math.max(prev.length, row + 1, 8) }, (_, i) => (i === row ? k : -1))
+      : Object.assign([...prev], { [row]: k }));
+  const rows: string[][] = [];
+  for (let i = 0; i < categories.length; i += perRow) rows.push(categories.slice(i, i + perRow));
+  // Don't leave a lonely last row of one or two: borrow from the row before.
+  if (rows.length > 1 && rows[rows.length - 1].length < 3) {
+    const last = rows.pop()!, prev = rows.pop()!;
+    const all = [...prev, ...last], half = Math.ceil(all.length / 2);
+    rows.push(all.slice(0, half), all.slice(half));
+  }
+  return (
+    <div className="fresh-panel-rows">
+      {rows.map((r, i) => (
+        <PanelRow key={r.join("|")} categories={r} start={rows.slice(0, i).reduce((n, x) => n + x.length, 0)} open={openIn(i)} setOpen={setOpenIn(i)} />
       ))}
     </div>
   );
