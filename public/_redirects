@@ -1,0 +1,2 @@
+# Static export ships one shell page for the order-detail route; the page reads the id from the URL.
+/admin/orders/*  /admin/orders/_  200

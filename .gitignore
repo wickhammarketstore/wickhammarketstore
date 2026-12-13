@@ -1,0 +1,23 @@
+node_modules/
+.next/
+out/
+.wrangler/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+.supabase/
+supabase/.temp/
+
+# Store-specific data (supplier costs, product lists) — keep out of the shared codebase
+store-data/
+
+# Third-party design references (layout/motion inspiration only) — not for publishing
+design-reference/
+Sample Videos/
+store-data/wickham/off/
+public/pdf.worker.min.mjs
+
+# Throwaway local test scripts
+tests/_*.mjs

@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+/**
+ * Phone checks (iPhone 14 viewport): no sideways overflow, tab bar navigation, add-to-basket from
+ * product cards, the floating basket bar, and the gallery carousel.
+ *
+ *   BASE_URL=http://localhost:3000 node tests/mobile.mjs
+ */
+import { chromium, devices } from "playwright";
+
+const BASE = (process.env.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
+const T = 20_000;
+let failures = 0;
+async function step(name, fn) {
+  try { await fn(); console.log(`PASS  ${name}`); }
+  catch (e) { failures++; console.log(`FAIL  ${name}\n      ${String(e.message || e).split("\n")[0]}`); }
+}
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ ...devices["iPhone 14"] });
+const p = await ctx.newPage();
+const errors = [];
+p.on("pageerror", (e) => errors.push(e.message));
+
+try {
+  for (const path of ["/", "/shop", "/cart", "/login", "/signup", "/why-shop-local"]) {
+    await step(`${path} fits the phone screen (no sideways scrolling)`, async () => {
+      await p.goto(BASE + path);
+      await p.waitForTimeout(2500);
+      const { doc, vw } = await p.evaluate(() => ({ doc: document.documentElement.scrollWidth, vw: window.innerWidth }));
+      if (doc > vw + 1) throw new Error(`page is ${doc}px wide on a ${vw}px screen`);
+    });
+  }
+
+  await step("Tab bar is shown and navigates to Shop", async () => {
+    await p.goto(BASE + "/");
+    await p.locator(".tabbar").waitFor({ timeout: T });
+    await p.click('.tabbar a:has-text("Shop")');
+    await p.waitForURL(/\/shop$/, { timeout: T });
+    await p.locator(".pcard").first().waitFor({ timeout: T });
+  });
+
+  await step("Adding from a product card updates the Basket tab (no floating bar on phones)", async () => {
+    await p.locator(".pcard .add-round").first().click();
+    await p.locator(".tabbar .tab-badge", { hasText: "1" }).waitFor({ timeout: T });
+    if (await p.locator(".basket-bar").isVisible().catch(() => false)) throw new Error("floating basket bar should be hidden on phones");
+  });
+
+  await step("The card's − takes it back out of the basket", async () => {
+    await p.locator('.pcard button[aria-label^="Remove"]').first().click();
+    await p.locator(".tabbar .tab-badge").waitFor({ state: "detached", timeout: T });
+  });
+
+  await step("Category pills filter the shop", async () => {
+    await p.locator(".cat-pill").nth(1).click();
+    await p.locator(".pcard-grid").first().waitFor({ timeout: T });
+  });
+
+  await step("Gallery is a swipeable carousel", async () => {
+    await p.goto(BASE + "/");
+    const track = p.locator(".carousel-track");
+    await p.locator(".fresh-hero").waitFor({ timeout: T });
+    await track.waitFor({ timeout: T });
+    await track.scrollIntoViewIfNeeded();
+    await p.locator(".carousel-count", { hasText: "1 /" }).waitFor({ timeout: T });
+    await p.click('.carousel-arrow[aria-label="Next photo"]');
+    await p.locator(".carousel-count", { hasText: "2 /" }).waitFor({ timeout: T });
+  });
+
+  await step("No uncaught JavaScript errors", async () => {
+    if (errors.length) throw new Error(errors.join(" | "));
+  });
+} finally {
+  await browser.close();
+}
+console.log(failures ? `\n${failures} phone check(s) FAILED` : "\nAll phone checks passed.");
+process.exit(failures ? 1 : 0);

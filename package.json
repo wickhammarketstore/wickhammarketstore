@@ -1,0 +1,38 @@
+{
+  "name": "click-and-collect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reusable click & collect ordering system: customer catalog + staff admin portal, backed by Supabase.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/postbuild.mjs",
+    "typecheck": "tsc --noEmit",
+    "preview": "npx -y wrangler@latest pages dev out --port 8788",
+    "create-staff": "node scripts/create-staff.mjs",
+    "test:security": "node tests/security.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "import-products": "node scripts/import-products.mjs",
+    "build-products": "node store-data/wickham/build-products.mjs",
+    "test:mobile": "node tests/mobile.mjs",
+    "dev:phone": "next dev -H 0.0.0.0",
+    "prebuild": "node scripts/copy-pdf-worker.mjs",
+    "predev": "node scripts/copy-pdf-worker.mjs",
+    "predev:phone": "node scripts/copy-pdf-worker.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "motion": "^15.0.2",
+    "next": "^16.5.1",
+    "pdfjs-dist": "^5.6.205",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "exceljs": "^4.4.0",
+    "playwright": "^1.65.2",
+    "typescript": "~5.9.0"
+  }
+}

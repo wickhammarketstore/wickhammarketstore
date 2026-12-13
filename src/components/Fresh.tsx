@@ -1,0 +1,378 @@
+"use client";
+
+/* Fresh design: animated basket hero, category tiles, trust strip, promo banners. */
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import Link from "next/link";
+import { useStore } from "@/lib/store-config";
+import { AnimatePresence, motion } from "motion/react";
+import { GroceryIcon, iconForCategory, pastelFor } from "./GroceryIcons";
+import { cloudinaryImage } from "@/lib/format";
+
+type Slide = {
+  word: string; title: string; text?: string; bg?: string; items?: string[]; image?: string;
+  /** full: the photo fills the whole hero (Boutique style) instead of floating on the colour block */
+  full?: boolean;
+  /** small print under the text, e.g. "18+ · Please drink responsibly" */
+  note?: string;
+  category?: string; href?: string; link?: string;
+};
+const EASE = [0.2, 0.8, 0.2, 1] as const;
+
+// Where items sit in the basket (up to 5), as % of the stage
+const SPOTS = [
+  { left: 14, bottom: 40, size: 34, rot: -12 },
+  { left: 33, bottom: 44, size: 38, rot: 6 },
+  { left: 52, bottom: 42, size: 34, rot: -4 },
+  { left: 68, bottom: 39, size: 30, rot: 14 },
+  { left: 26, bottom: 50, size: 26, rot: 18 },
+];
+
+function Basket({ part }: { part: "back" | "front" }) {
+  if (part === "back")
+    return (
+      <svg className="fb-back" viewBox="0 0 400 300" overflow="visible" aria-hidden="true">
+        <path d="M70 170 C70 -45, 330 -45, 330 170" fill="none" stroke="var(--brand)" strokeWidth="16" strokeLinecap="round" />
+        <path d="M70 170 C70 -45, 330 -45, 330 170" fill="none" stroke="var(--accent)" strokeWidth="4" strokeLinecap="round" opacity=".7" />
+      </svg>
+    );
+  return (
+    <svg className="fb-front" viewBox="0 0 400 160" aria-hidden="true">
+      <path d="M28 8 H372 L340 150 Q338 156 330 156 H70 Q62 156 60 150 Z" fill="var(--brand)" />
+      {[0, 1, 2].map((r) =>
+        Array.from({ length: 9 }, (_, c) => (
+          <rect key={`${r}-${c}`} x={66 + c * 30 + r * 4} y={34 + r * 36} width={20 - r * 1.5} height={22} rx={6}
+            fill="color-mix(in srgb, var(--brand) 62%, #000)" />
+        )),
+      )}
+      <rect x="20" y="0" width="360" height="18" rx="9" fill="var(--accent)" />
+      <rect x="20" y="0" width="360" height="6" rx="3" fill="#fff" opacity=".25" />
+    </svg>
+  );
+}
+
+export function FreshHero() {
+  const { store } = useStore();
+  const slides: Slide[] = store?.hero_slides?.length
+    ? (store.hero_slides as Slide[])
+    : [{ word: "SHOP", title: store?.name ?? "Shop", items: ["bag"] }];
+  const [i, setI] = useState(0);
+  const paused = useRef(false);
+  const n = slides.length;
+  const go = useCallback((k: number) => setI(((k % n) + n) % n), [n]);
+
+  useEffect(() => {
+    if (n < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => { if (!paused.current && document.visibilityState === "visible") setI((x) => (x + 1) % n); }, 5200);
+    return () => clearInterval(t);
+  }, [n]);
+
+  const s = slides[i];
+  const items = (s.items ?? []).slice(0, SPOTS.length);
+  const href = s.href ?? (s.category ? `/shop?category=${encodeURIComponent(s.category)}` : null);
+
+  return (
+    <section
+      className={`fresh-hero hero ${s.full ? "is-full" : ""}`}
+      style={{ "--slide-bg": s.bg ?? "var(--bg)" } as CSSProperties}
+      onMouseEnter={() => (paused.current = true)}
+      onMouseLeave={() => (paused.current = false)}
+      onFocus={() => (paused.current = true)}
+      onBlur={() => (paused.current = false)}
+      aria-roledescription="carousel"
+    >
+      <AnimatePresence initial={false}>
+        {s.full && s.image ? (
+          <motion.div key={`bg${i}`} className="fresh-fullbg" aria-hidden="true"
+            initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: EASE }}>
+            <img src={cloudinaryImage(s.image, { width: 1800, height: 900, crop: "fill" })} alt="" />
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+      <AnimatePresence mode="popLayout" initial={false}>
+        {s.full ? null : <motion.div key={`w${i}`} className="fresh-word" aria-hidden="true" style={{ "--len": s.word.length } as CSSProperties}
+          initial={{ opacity: 0, y: 40, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -30 }}
+          transition={{ duration: 0.7, ease: EASE }}>{s.word}</motion.div>}
+      </AnimatePresence>
+      <div className="fresh-inner">
+        <AnimatePresence mode="wait" initial={false}>
+          {s.full ? null : <motion.div key={`s${i}`} className={`fresh-stage ${s.image ? "has-photo" : ""}`}
+            initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            transition={{ duration: 0.45, ease: EASE }}>
+            {s.image ? (
+              <motion.img className="fresh-photo" src={cloudinaryImage(s.image, { width: 760, height: 860, crop: "fill" })} alt=""
+                initial={{ y: 40, rotate: -3 }} animate={{ y: 0, rotate: -2 }} transition={{ type: "spring", stiffness: 120, damping: 14 }} />
+            ) : (
+              <>
+                <Basket part="back" />
+                {items.map((name, k) => {
+                  const p = SPOTS[k];
+                  return (
+                    <motion.div key={name + k} className="fresh-item"
+                      style={{ left: `${p.left}%`, bottom: `${p.bottom}%`, width: `${p.size}%` }}
+                      initial={{ y: -320, rotate: p.rot - 35, opacity: 0 }} animate={{ y: 0, rotate: p.rot, opacity: 1 }}
+                      transition={{ type: "spring", stiffness: 170, damping: 13, delay: 0.15 + k * 0.1 }}>
+                      <GroceryIcon name={name} size={200} />
+                    </motion.div>
+                  );
+                })}
+                <Basket part="front" />
+              </>
+            )}
+            <div className="fresh-shadow" />
+          </motion.div>}
+        </AnimatePresence>
+        <motion.div className="fresh-copy" aria-live="polite" key={`c${i}`}
+          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE, delay: 0.1 }}>
+          <p className="fresh-eyebrow">
+            {s.full && store?.icon_url ? <img className="fresh-crest" src={cloudinaryImage(store.icon_url, { width: 120 })} alt="" /> : null}
+            {store?.name}
+          </p>
+          <h1>
+            {s.title}
+            {s.note ? <span className="age-badge hero-age" title="Photo ID needed at collection">18+</span> : null}
+          </h1>
+          {s.text ? <p className="fresh-text">{s.text}</p> : null}
+          {/* Always rendered so every slide keeps the same layout; only age-restricted slides fill it. */}
+          <p className="fresh-note" aria-hidden={!s.note}>{s.note ?? ""}</p>
+          {/* One clear action per slide; account links live in the header and the closing band. */}
+          <Link href={href ?? "/shop"} className="btn hero-go">
+            {href ? s.link ?? (s.category ? `Shop ${s.category}` : "Find out more") : "Start shopping"} <span aria-hidden="true">→</span>
+          </Link>
+        </motion.div>
+      </div>
+      {n > 1 ? (
+        <div className="fresh-controls">
+          <button className="fresh-arrow" aria-label="Previous slide" onClick={() => go(i - 1)}>‹</button>
+          <div className="fresh-dots" role="tablist" aria-label="Slides">
+            {slides.map((sl, k) => (
+              <button key={k} role="tab" aria-selected={k === i} aria-label={sl.title} className={k === i ? "on" : ""} onClick={() => go(k)} />
+            ))}
+          </div>
+          <button className="fresh-arrow" aria-label="Next slide" onClick={() => go(i + 1)}>›</button>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+/** A category's image setting, normalised: full-bleed photo, cut-out, or none (drawn icon). */
+function categoryImage(store: { category_images?: Record<string, string | { image: string; cutout?: boolean }> } | null, c: string) {
+  const v = store?.category_images?.[c];
+  if (!v) return null;
+  return typeof v === "string" ? { image: v, cutout: false } : { image: v.image, cutout: !!v.cutout };
+}
+
+/** Pastel category tiles with drawn icons. */
+export function FreshCategories({ categories, title = "Shop by category" }: { categories: string[]; title?: string }) {
+  const { store } = useStore();
+  if (!categories.length) return null;
+  return (
+    <div className="fresh-cats">
+      <div className="fresh-cats-head">
+        <h2>{title}</h2>
+        <Link href="/shop" className="fresh-link">View all →</Link>
+      </div>
+      <div className="fresh-cats-grid">
+        {categories.map((c, k) => {
+          const pic = categoryImage(store, c);
+          return (
+          <Link key={c} href={`/shop?category=${encodeURIComponent(c)}`} className={`fresh-cat ${k === 0 ? "main" : ""} ${pic && !pic.cutout ? "has-photo" : ""}`} style={{ background: pastelFor(c) }}>
+            {pic && !pic.cutout ? (
+              <img className="fresh-cat-photo" src={cloudinaryImage(pic.image, { width: k === 0 ? 900 : 480, height: k === 0 ? 420 : 360, crop: "fill" })} alt="" loading="lazy" decoding="async" />
+            ) : pic ? (
+              <img className="fresh-cat-icon fresh-cat-cutout" src={pic.image} alt="" loading="lazy" decoding="async" />
+            ) : (
+              <GroceryIcon name={iconForCategory(c)} size={84} className="fresh-cat-icon" />
+            )}
+            <span className="fresh-cat-name">{c}</span>
+            <span className="fresh-cat-go" aria-hidden="true">→</span>
+          </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function FreshHighlights() {
+  const { store } = useStore();
+  const h = store?.highlights ?? [];
+  if (!h.length) return null;
+  return (
+    <ul className="fresh-trust">
+      {h.map((x) => (
+        <li key={x.title}>
+          <span className="fresh-trust-icon"><GroceryIcon name={x.icon ?? "bag"} size={30} /></span>
+          <span><strong>{x.title}</strong>{x.text ? <small>{x.text}</small> : null}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function FreshPromos() {
+  const { store } = useStore();
+  const promos = store?.promos ?? [];
+  if (!promos.length) return null;
+  return (
+    <div className="fresh-promos">
+      {promos.map((p) => {
+        const href = p.href ?? (p.category ? `/shop?category=${encodeURIComponent(p.category)}` : "/shop");
+        return (
+          <Link key={p.title} href={href} className="fresh-promo" style={{ background: p.bg ?? pastelFor(p.title) }}>
+            <span className="fresh-promo-copy">
+              <span className="fresh-promo-title">{p.title}</span>
+              {p.text ? <span className="fresh-promo-text">{p.text}</span> : null}
+              {p.note ? <span className="promo-note"><span className="age-badge">18+</span> {p.note}</span> : null}
+              <span className="btn small">Shop now →</span>
+            </span>
+            {p.image ? (
+              <span className="fresh-promo-photo" aria-hidden="true">
+                <img src={cloudinaryImage(p.image, { width: 480, height: 480, crop: "fill" })} alt="" loading="lazy" decoding="async" />
+              </span>
+            ) : (
+              <span className="fresh-promo-art" aria-hidden="true">
+                {(p.items ?? []).slice(0, 3).map((it, k) => <GroceryIcon key={it + k} name={it} size={k === 0 ? 120 : 84} />)}
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Smoothie-style expanding panels: hovering (or focusing) a panel widens it and fills it with colour. */
+/** One bold word for a category's closed panel, e.g. "Beers, Wines & Spirits" -> "WINES". */
+const PANEL_WORDS: Record<string, string> = {
+  "Beers, Wines & Spirits": "WINES", "Chocolate & Sweets": "SWEETS", "Biscuits & Snacks": "SNACKS",
+  "Soft Drinks": "DRINKS", "Food Cupboard": "CUPBOARD", "Fresh & Chilled": "FRESH", "Fruit & Veg": "FRUIT",
+};
+function panelWord(c: string) {
+  return (PANEL_WORDS[c] ?? c.split(/[\s,&]+/)[0]).toUpperCase();
+}
+
+export function FreshCategoryPanels({ categories }: { categories: string[] }) {
+  const [open, setOpen] = useState(0);
+  const { store } = useStore();
+  if (!categories.length) return null;
+  return (
+    <div className="fresh-panels" onMouseLeave={() => setOpen(0)}>
+      {categories.map((c, k) => (
+        <Link key={c} href={`/shop?category=${encodeURIComponent(c)}`}
+          className={`fresh-panel ${k === open ? "open" : ""} ${categoryImage(store, c) && !categoryImage(store, c)!.cutout ? "has-photo" : ""}`}
+          style={{ "--tint": pastelFor(c) } as CSSProperties}
+          onMouseEnter={() => setOpen(k)} onFocus={() => setOpen(k)}>
+          <span className="fp-word" aria-hidden="true" style={{ "--len": panelWord(c).length } as CSSProperties}>{panelWord(c)}</span>
+          <span className="fp-num">{String(k + 1).padStart(2, "0")}</span>
+          {categoryImage(store, c)?.cutout ? (
+            <img className="fp-icon fp-cutout" src={categoryImage(store, c)!.image} alt="" loading="lazy" decoding="async" />
+          ) : categoryImage(store, c) ? (
+            <img className="fp-photo" src={cloudinaryImage(categoryImage(store, c)!.image, { width: 760, height: 520, crop: "fill" })} alt="" loading="lazy" decoding="async" />
+          ) : (
+            <GroceryIcon name={iconForCategory(c)} size={160} className="fp-icon" />
+          )}
+          <span className="fp-name">{c}</span>
+          <span className="fp-go">View more <span aria-hidden="true">→</span></span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/** "Slide to place order" (from the swipe-to-pay pattern). Drag the knob to the end, or press it. */
+export function SlideToConfirm({ label, srLabel, onConfirm, disabled }: { label: string; /** accessible name of the knob button (defaults to label) */ srLabel?: string; onConfirm: () => void; disabled?: boolean }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [x, setX] = useState(0);
+  const [done, setDone] = useState(false);
+  const drag = useRef<{ start: number; max: number } | null>(null);
+  const moved = useRef(false); // a drag (even a short one) must never count as a press
+  const confirm = () => { if (disabled || done) return; setDone(true); onConfirm(); };
+  useEffect(() => { if (!disabled) setDone(false); if (disabled) setX(0); }, [disabled]);
+  return (
+    <div className={`slide-confirm ${done ? "done" : ""}`} ref={track} aria-disabled={disabled}>
+      <span className="slide-label" style={{ opacity: Math.max(0, 1 - x / 160) }}>{done ? "Placing order…" : label}</span>
+      <span className="slide-chevrons" aria-hidden="true">›››</span>
+      <button
+        type="button"
+        className="slide-knob"
+        style={{ transform: `translateX(${x}px)` }}
+        disabled={disabled}
+        onClick={() => { if (moved.current) { moved.current = false; return; } confirm(); }}
+        onPointerDown={(e) => {
+          const max = (track.current?.clientWidth ?? 300) - (e.currentTarget.offsetWidth + 12);
+          drag.current = { start: e.clientX - x, max };
+          moved.current = false;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          if (!drag.current) return;
+          const nx = Math.min(drag.current.max, Math.max(0, e.clientX - drag.current.start));
+          if (Math.abs(nx) > 4) moved.current = true;
+          setX(nx);
+        }}
+        onPointerUp={() => {
+          const d = drag.current; drag.current = null;
+          if (d && x >= d.max * 0.85) { setX(d.max); confirm(); } else setX(0);
+        }}
+      >
+        <span aria-hidden="true">→</span>
+        <span className="sr-only">{srLabel ?? label}</span>
+      </button>
+    </div>
+  );
+}
+
+/** Below the hero: the shopfront as a soft, low-contrast backdrop with a welcome and the trust strip. */
+export function FreshWelcome() {
+  const { store } = useStore();
+  if (!store) return null;
+  const photo = store.hero_image_url;
+  return (
+    <section className="welcome-band">
+      {photo ? <img className="welcome-bg" src={cloudinaryImage(photo, { width: 1800, height: 700, crop: "fill" })} alt="" aria-hidden="true" /> : null}
+      <div className="welcome-inner">
+        <div className="welcome-copy">
+          {store.icon_url ? <img className="welcome-crest" src={cloudinaryImage(store.icon_url, { width: 120 })} alt="" /> : null}
+          <div>
+            <p className="welcome-eyebrow">Welcome to</p>
+            <h2>{store.name}</h2>
+            {store.tagline ? <p className="welcome-tagline">{store.tagline}</p> : null}
+            {store.address ? <p className="welcome-address">{store.address}</p> : null}
+            <Link href="/why-shop-local" className="fresh-link welcome-why">Why shop local? →</Link>
+          </div>
+        </div>
+        <FreshHighlights />
+      </div>
+    </section>
+  );
+}
+
+/** In-store services on a blurred photo of the counter (blurred by Cloudinary, so no product is recognisable). */
+export function FreshServices({ backdrop }: { backdrop?: string }) {
+  const { store } = useStore();
+  const services = store?.services ?? [];
+  if (!services.length) return null;
+  return (
+    <section className="services-band">
+      {backdrop ? (
+        <img className="services-bg" src={cloudinaryImage(backdrop, { width: 1400, height: 600, crop: "fill", effect: "e_blur:2000" })} alt="" aria-hidden="true" />
+      ) : null}
+      <div className="services-inner">
+        <div className="services-head">
+          <h2>In-store services</h2>
+          <p>More than a shop: everyday services under one roof.</p>
+        </div>
+        <ul className="services-grid">
+          {services.map((s) => (
+            <li key={s.title} className="service">
+              <span className="service-icon"><GroceryIcon name={s.icon ?? "bag"} size={40} /></span>
+              <span className="service-text"><strong>{s.title}</strong>{s.text ? <small>{s.text}</small> : null}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
