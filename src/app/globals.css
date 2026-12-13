@@ -2014,3 +2014,8 @@ body.pd-open .tabbar, body.pd-open .basket-bar { display: none !important; }
   radial-gradient(55% 60% at 0% 0%, rgba(139, 92, 246, 0.16) 0%, rgba(139, 92, 246, 0) 60%),
   linear-gradient(180deg, #fffdf9, #f6f1fd); border-color: #d9c9f8; }
 .home-v2 .visit-actions .btn-outline:not(.visit-email) { background: #fff; }
+
+/* Footer: burgundy with a purple glow, like the Find us card */
+.site-footer { background-image:
+  radial-gradient(55% 80% at 100% 100%, rgba(139, 92, 246, 0.5) 0%, rgba(139, 92, 246, 0) 65%),
+  radial-gradient(45% 60% at 0% 0%, rgba(139, 92, 246, 0.25) 0%, rgba(139, 92, 246, 0) 60%) !important; }

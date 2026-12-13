@@ -15,7 +15,7 @@ export const AGE_ONLY = /cigar|tobacco|vape|nicotine/i;
 
 const shopLink = categoryHref;
 const cardLabel = (store: Store | null, c: string) => store?.category_cards?.[c]?.label ?? c;
-const TINTS = ["green", "pink", "yellow", "lavender", "blue", "sand"] as const;
+const TINTS = ["green", "pink", "yellow", "blue", "sand"] as const;
 
 /** Phones, signed out: who we are, open now, address, two quick facts and a link to "Why shop local". */
 export function StoreIntro() {

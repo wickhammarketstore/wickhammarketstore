@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion } from "motion/react";
+import { createPortal } from "react-dom";
 import type { Product } from "@/lib/types";
 import { useStore } from "@/lib/store-config";
 import { formatMoney, productImage } from "@/lib/format";
@@ -58,7 +59,8 @@ export function ProductDetail({ product: p, onClose, onCategory }: { product: Pr
     if (el) el.scrollTo({ left: k * el.clientWidth, behavior: "smooth" });
   };
 
-  return (
+  // Rendered on <body> so nothing on the page (e.g. the footer near the last products) can sit on top of it.
+  return createPortal(
     <motion.div className="pd-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <motion.div className="pd-sheet" role="dialog" aria-modal="true" aria-labelledby="pd-title" data-testid="product-detail"
@@ -183,6 +185,7 @@ export function ProductDetail({ product: p, onClose, onCategory }: { product: Pr
           {photos.length > 1 ? <span className="pd-zoom-count">{zoom + 1} / {photos.length}</span> : null}
         </div>
       ) : null}
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
