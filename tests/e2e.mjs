@@ -229,6 +229,22 @@ try {
     await cust.locator(`[data-order-number="${orderNumber}"][data-status="collected"]`).waitFor({ timeout: T });
   });
 
+  await step("Staff open a customer's card and see their details and every order", async () => {
+    await staff.goto(BASE + "/admin/customers");
+    await staff.fill('input[type="search"]', customer.email);
+    await staff.locator(".cust-card", { hasText: customer.name }).click();
+    await staff.waitForURL(/\/admin\/customer\/?\?id=/, { timeout: T });
+    await staff.locator(".cust-profile h1", { hasText: customer.name }).waitFor({ timeout: T });
+    await staff.locator(".cust-order", { hasText: "Order #" }).first().waitFor({ timeout: T });
+    await staff.locator(".cust-items", { hasText: "Apples" }).first().waitFor({ timeout: T });
+  });
+
+  await step("Staff products open as category tiles", async () => {
+    await staff.goto(BASE + "/admin/products");
+    await staff.locator(".admin-cat-tiles .cat-card").first().click();
+    await staff.locator("[data-testid=admin-products] tr").nth(1).waitFor({ timeout: T });
+  });
+
   await step("A customer login cannot reach /admin routes", async () => {
     for (const path of ["/admin", "/admin/products"]) {
       await cust.goto(BASE + path);

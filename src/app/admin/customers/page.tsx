@@ -5,19 +5,8 @@ import { supabase, errorMessage } from "@/lib/supabase";
 import { useStore, usePageTitle } from "@/lib/store-config";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { Spinner } from "@/components/Guards";
-
-type Customer = {
-  id: string;
-  full_name: string | null;
-  email: string;
-  phone: string | null;
-  sign_in: string;
-  joined_at: string;
-  last_sign_in_at: string | null;
-  order_count: number;
-  total_spent: number;
-  last_order_at: string | null;
-};
+import Link from "next/link";
+import { type Customer, signInLabel, initials, customerHref } from "@/lib/customers";
 
 type Filter = "all" | "ordered" | "never" | "google";
 
@@ -67,8 +56,6 @@ export default function AdminCustomersPage() {
     URL.revokeObjectURL(a.href);
   }
 
-  const signInLabel = (s: string) => s.split(" + ").map((x) => (x === "google" ? "Google" : x === "email" ? "Email" : x)).join(" + ");
-
   return (
     <div>
       <div className="page-head">
@@ -95,39 +82,28 @@ export default function AdminCustomersPage() {
       {rows && shown.length === 0 ? <div className="empty muted">{rows.length ? "No customers match." : "No customer accounts yet."}</div> : null}
 
       {shown.length ? (
-        <div className="card table-wrap" style={{ padding: 0 }}>
-          <table className="lines customers-table" data-testid="admin-customers">
-            <thead>
-              <tr>
-                <th style={{ paddingLeft: "1rem" }}>Customer</th>
-                <th className="hide-sm">Signs in with</th>
-                <th className="hide-sm">Joined</th>
-                <th className="hide-sm">Last signed in</th>
-                <th className="num">Orders</th>
-                <th className="num">Spent</th>
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((c) => (
-                <tr key={c.id}>
-                  <td style={{ paddingLeft: "1rem" }}>
-                    <strong>{c.full_name || "No name given"}</strong>
-                    <div className="small"><a href={`mailto:${c.email}`}>{c.email}</a></div>
-                    {c.phone ? <div className="small"><a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}>{c.phone}</a></div> : null}
-                    <div className="muted small show-sm">{signInLabel(c.sign_in)} · joined {formatDateTime(store, c.joined_at).split(",")[0]}</div>
-                  </td>
-                  <td className="hide-sm"><span className="cell-label">Signs in with</span>{signInLabel(c.sign_in)}</td>
-                  <td className="hide-sm"><span className="cell-label">Joined</span>{formatDateTime(store, c.joined_at)}</td>
-                  <td className="hide-sm"><span className="cell-label">Last signed in</span>{c.last_sign_in_at ? formatDateTime(store, c.last_sign_in_at) : "—"}</td>
-                  <td className="num">
-                    {c.order_count}
-                    {c.last_order_at ? <div className="muted small">last {formatDateTime(store, c.last_order_at).split(",")[0]}</div> : null}
-                  </td>
-                  <td className="num">{formatMoney(store, c.total_spent)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="cust-grid" data-testid="admin-customers">
+          {shown.map((c) => (
+            <Link key={c.id} href={customerHref(c.id)} className="cust-card">
+              <span className="cust-top">
+                <span className="cust-avatar" aria-hidden="true">{initials(c)}</span>
+                <span className="cust-who">
+                  <strong>{c.full_name || "No name given"}</strong>
+                  <span className="muted small">{c.email}</span>
+                  {c.phone ? <span className="muted small">{c.phone}</span> : null}
+                </span>
+              </span>
+              <span className="cust-stats">
+                <span><strong>{c.order_count}</strong><small>order{c.order_count === 1 ? "" : "s"}</small></span>
+                <span><strong>{formatMoney(store, c.total_spent)}</strong><small>spent</small></span>
+              </span>
+              <span className="cust-foot muted small">
+                <span>{signInLabel(c.sign_in)} · joined {formatDateTime(store, c.joined_at).split(",")[0]}</span>
+                <span>{c.last_order_at ? "Last order " + formatDateTime(store, c.last_order_at).split(",")[0] : "No orders yet"}</span>
+              </span>
+              <span className="cust-go">View details →</span>
+            </Link>
+          ))}
         </div>
       ) : null}
     </div>

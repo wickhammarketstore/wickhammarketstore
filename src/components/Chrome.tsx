@@ -77,7 +77,7 @@ function AdminHeader() {
             <Link href="/gallery" className="nav-link">Gallery</Link>
             <Link href="/admin" className={active("/admin")}>Orders</Link>
             <Link href="/admin/sales" className={active("/admin/sales")}>Sales</Link>
-            <Link href="/admin/customers" className={active("/admin/customers")}>Customers</Link>
+            <Link href="/admin/customers" className={active("/admin/customer")}>Customers</Link>
             <Link href="/admin/products" className={active("/admin/products")}>Products</Link>
             <Link href="/admin/offers" className={active("/admin/offers")}>Offers</Link>
             <Link href="/admin/import" className={active("/admin/import")}>Import</Link>

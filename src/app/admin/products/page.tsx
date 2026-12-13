@@ -8,6 +8,11 @@ import type { Product } from "@/lib/types";
 import { Spinner } from "@/components/Guards";
 import { PRODUCT_COLUMNS, isOnOffer, priceOf } from "@/lib/offers";
 import { uploadProductPhoto } from "@/lib/upload";
+import { GroceryIcon, iconForCategory } from "@/components/GroceryIcons";
+
+/** Products with no category, as a tile of their own. */
+const NONE = "No category";
+const TINTS = ["green", "pink", "yellow", "blue"] as const;
 
 type Draft = {
   id?: string;
@@ -33,7 +38,8 @@ function ProductForm({
   initial: Draft;
   categories: string[];
   onClose: () => void;
-  onSaved: () => void;
+  /** Called with the saved product's category, so the list can show it. */
+  onSaved: (category: string) => void;
 }) {
   const [d, setD] = useState<Draft>(initial);
   const [file, setFile] = useState<File | null>(null);
@@ -83,7 +89,7 @@ function ProductForm({
       : await supabase.from("products").insert(row);
     setBusy(false);
     if (error) return setError(errorMessage(error));
-    onSaved();
+    onSaved(row.category ?? NONE);
   }
 
   return (
@@ -185,6 +191,8 @@ export default function AdminProducts() {
   const [query, setQuery] = useState("");
   const [stockFilter, setStockFilter] = useState<"all" | "in" | "out" | "best" | "offer">("all");
   const [pending, setPending] = useState<Set<string>>(new Set());
+  /** Category being looked at; null shows the category tiles. */
+  const [cat, setCat] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -238,13 +246,28 @@ export default function AdminProducts() {
 
   const categories = store?.categories ?? [];
   const q = query.trim().toLowerCase();
+  const inCat = (p: Product) => cat === null || (p.category ?? NONE) === cat;
   const shown = (products ?? []).filter(
     (p) =>
+      inCat(p) &&
       (stockFilter === "all" ||
         (stockFilter === "best" ? p.best_seller : stockFilter === "offer" ? isOnOffer(p) : (stockFilter === "in") === p.in_stock)) &&
       (!q || p.name.toLowerCase().includes(q) || (p.category ?? "").toLowerCase().includes(q) || (p.sku ?? "").includes(q)),
   );
   const outCount = (products ?? []).filter((p) => !p.in_stock).length;
+  // Category tiles: the store's order first, then any others, then products without a category.
+  const tiles = useMemo(() => {
+    const stats = new Map<string, { total: number; out: number }>();
+    for (const p of products ?? []) {
+      const c = p.category ?? NONE;
+      const t = stats.get(c) ?? { total: 0, out: 0 };
+      t.total++; if (!p.in_stock) t.out++;
+      stats.set(c, t);
+    }
+    const order = [...categories.filter((c) => stats.has(c)), ...[...stats.keys()].filter((c) => !categories.includes(c) && c !== NONE).sort(), ...(stats.has(NONE) ? [NONE] : [])];
+    return order.map((c) => ({ name: c, ...stats.get(c)! }));
+  }, [products, categories]);
+  const showTiles = cat === null && !q && stockFilter === "all";
 
   return (
     <div>
@@ -269,7 +292,28 @@ export default function AdminProducts() {
       {products && products.length === 0 ? (
         <div className="empty muted">No products yet. Add your first one.</div>
       ) : null}
-      {products && products.length > 0 ? (
+      {cat !== null ? (
+        <div className="admin-cat-head">
+          <button className="link-button" onClick={() => setCat(null)}>← All categories</button>
+          <h2>{cat} <span className="muted">({(products ?? []).filter(inCat).length})</span></h2>
+        </div>
+      ) : null}
+      {products && products.length > 0 && showTiles ? (
+        <div className="cat-cards admin-cat-tiles" data-testid="admin-categories">
+          {tiles.map((t, k) => (
+            <button key={t.name} type="button" className={`cat-card tint-${TINTS[k % TINTS.length]}`} onClick={() => { setCat(t.name); window.scrollTo({ top: 0 }); }}>
+              <span className="cc-top">
+                <GroceryIcon name={iconForCategory(t.name)} size={40} className="cc-icon" />
+                <span className="cc-go" aria-hidden="true">→</span>
+              </span>
+              <span className="cc-name">{t.name}</span>
+              <span className="cc-note">{t.total} product{t.total === 1 ? "" : "s"}</span>
+              {t.out ? <span className="cc-count">{t.out} out of stock</span> : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {products && products.length > 0 && !showTiles ? (
         <div className="card table-wrap" style={{ padding: 0 }}>
           <table className="lines" data-testid="admin-products">
             <thead>
@@ -355,8 +399,9 @@ export default function AdminProducts() {
           initial={editing}
           categories={categories}
           onClose={() => setEditing(null)}
-          onSaved={() => {
+          onSaved={(c) => {
             setEditing(null);
+            setCat(c);
             load();
           }}
         />
