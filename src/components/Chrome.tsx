@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Icon } from "./Icon";
 import { DEVELOPER } from "@/lib/site";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -39,6 +40,7 @@ function CustomerHeader() {
         ) : null}
         <nav className="nav">
           <Link href="/shop" className={active("/shop")}>Shop</Link>
+          <Link href="/gallery" className={active("/gallery")}>Gallery</Link>
           {role === "staff" ? (
             <Link href="/admin" className="nav-link">Staff portal</Link>
           ) : user ? (
@@ -72,6 +74,7 @@ function AdminHeader() {
         {user && role === "staff" ? (
           <nav className="nav">
             <Link href="/" className="nav-link">View shop</Link>
+            <Link href="/gallery" className="nav-link">Gallery</Link>
             <Link href="/admin" className={active("/admin")}>Orders</Link>
             <Link href="/admin/sales" className={active("/admin/sales")}>Sales</Link>
             <Link href="/admin/customers" className={active("/admin/customers")}>Customers</Link>
@@ -90,61 +93,65 @@ function Footer() {
   const { store } = useStore();
   if (!store) return null;
   const hours = (store.opening_hours ?? "").split(/\r?\n/).filter(Boolean);
+  // "36 High Street, Wickham Market, Woodbridge, IP13 0QS" -> three lines, town and postcode together.
+  const parts = (store.address ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const lines = parts.length > 3 ? [...parts.slice(0, -2), parts.slice(-2).join(", ")] : parts;
+  const blurb = (store.about ?? "").split(/(?<=\.)\s/)[0];
   return (
     <footer className="site-footer tex-waves">
-      <div className="container footer-grid">
-        <div>
-          <div className="footer-brand">
-            {store.icon_url ? <img src={cloudinaryImage(store.icon_url, { width: 80 })} alt="" /> : null}
-            <strong>{store.name}</strong>
+      <div className="container ft">
+        <div className="ft-brand">
+          <div className="ft-brand-row">
+            <span className="ft-mark">
+              {store.icon_url ? <img src={cloudinaryImage(store.icon_url, { width: 80 })} alt="" /> : null}
+            </span>
+            <span>
+              <strong>{store.name}</strong>
+              {store.tagline ? <em>{store.tagline}</em> : null}
+            </span>
           </div>
-          {store.tagline ? <p className="footer-tagline">{store.tagline}</p> : null}
+          {blurb ? <p className="ft-blurb">{blurb}</p> : null}
         </div>
-        {store.address ? (
-          <div>
-            <h4>Find us</h4>
-            <p>
-              {store.address}
-              {store.map_url ? (
-                <>
-                  <br />
-                  <a href={store.map_url} target="_blank" rel="noopener noreferrer">Get directions →</a>
-                </>
-              ) : null}
-            </p>
-          </div>
+        {lines.length ? (
+          <section className="ft-box">
+            <div className="ft-box-head">
+              <h4>Find us</h4>
+              {store.map_url ? <a className="ft-map" href={store.map_url} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={14} /> Map</a> : null}
+            </div>
+            <address>{lines.map((l) => <span key={l}>{l}</span>)}</address>
+            {store.map_url ? <a className="ft-directions" href={store.map_url} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={14} /> Get directions</a> : null}
+          </section>
         ) : null}
         {hours.length ? (
-          <div>
+          <section className="ft-box">
             <h4>Opening hours</h4>
-            <p>
-              {hours.map((h) => (
-                <span key={h}>
-                  {h}
-                  <br />
-                </span>
-              ))}
-            </p>
-          </div>
+            <dl className="ft-hours">
+              {hours.map((h) => {
+                const [days, ...rest] = h.split(":");
+                return <div key={h}><dt>{rest.length ? days.trim() : h}</dt><dd>{rest.join(":").trim()}</dd></div>;
+              })}
+            </dl>
+          </section>
         ) : null}
         {store.phone || store.email ? (
-          <div>
+          <section className="ft-box">
             <h4>Contact</h4>
-            <p>
-              {store.phone ? <a href={`tel:${store.phone.replace(/\s+/g, "")}`}>{store.phone}</a> : null}
-              {store.phone && store.email ? <br /> : null}
-              {store.email ? <a href={`mailto:${store.email}`}>{store.email}</a> : null}
-            </p>
-          </div>
+            {store.phone ? <a className="ft-contact" href={`tel:${store.phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" size={14} /> {store.phone}</a> : null}
+            {store.email ? <a className="ft-contact" href={`mailto:${store.email}`}><Icon name="mail" size={14} /> {store.email}</a> : null}
+          </section>
         ) : null}
       </div>
-      <div className="container footer-note">
-        Order online · Pay and collect in store
-        {store.why_shop?.length ? <> · <Link href="/why-shop-local">Why shop local?</Link></> : null}
-        {" · "}<Link href="/privacy">Privacy</Link>{" · "}<Link href="/terms">Terms</Link>
-      </div>
-      <div className="container footer-credit">
-        Website by <a href={`mailto:${DEVELOPER.email}?subject=${encodeURIComponent("Website enquiry")}`}>{DEVELOPER.name}</a>
+      <div className="container ft-bottom">
+        <nav className="ft-links" aria-label="Footer">
+          <Link href="/shop">Order online</Link>
+          <span>Pay and collect in store</span>
+          {store.why_shop?.length ? <Link href="/why-shop-local">Why shop local?</Link> : null}
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+        </nav>
+        <p className="ft-credit">
+          Website by <a href={`mailto:${DEVELOPER.email}?subject=${encodeURIComponent("Website enquiry")}`}>{DEVELOPER.name}</a>
+        </p>
       </div>
     </footer>
   );

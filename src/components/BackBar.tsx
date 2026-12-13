@@ -11,6 +11,8 @@ const LABELS: Record<string, string> = {
   "/login": "Sign in",
   "/signup": "Create account",
   "/why-shop-local": "Why shop local",
+  "/gallery": "Gallery",
+  "/category": "Shop",
 };
 
 /** "← Back" (previous page in this site, else Home) and a Home › Page trail. */

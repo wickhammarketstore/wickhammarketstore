@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { cloudinaryImage } from "@/lib/format";
 
 type Photo = { url: string; caption?: string };
@@ -34,21 +35,6 @@ export function Gallery({ photos }: { photos: Photo[] }) {
     if (el && kid) el.scrollTo({ left: kid.offsetLeft - (el.clientWidth - kid.offsetWidth) / 2, behavior: "smooth" });
   }, [photos.length]);
 
-  useEffect(() => {
-    if (open === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
-      if (e.key === "ArrowRight") setOpen((i) => (i === null ? i : (i + 1) % photos.length));
-      if (e.key === "ArrowLeft") setOpen((i) => (i === null ? i : (i - 1 + photos.length) % photos.length));
-    };
-    window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [open, photos.length]);
-
   return (
     <div className="carousel" aria-roledescription="carousel" aria-label="Photos of the shop">
       <div
@@ -73,17 +59,57 @@ export function Gallery({ photos }: { photos: Photo[] }) {
         <span className="carousel-count" aria-live="polite">{active + 1} / {photos.length}</span>
         <button className="carousel-arrow" aria-label="Next photo" onClick={() => scrollTo(active + 1)} disabled={active === photos.length - 1}>›</button>
       </div>
-      {open !== null ? (
-        <div className="lightbox" role="dialog" aria-modal="true" onClick={() => setOpen(null)}>
-          <figure onClick={(e) => e.stopPropagation()}>
-            <img src={cloudinaryImage(photos[open].url, { width: 1600 })} alt={photos[open].caption || ""} />
-            {photos[open].caption ? <figcaption>{photos[open].caption}</figcaption> : null}
-          </figure>
-          <button className="lightbox-nav prev" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); setOpen((open - 1 + photos.length) % photos.length); }}>‹</button>
-          <button className="lightbox-nav next" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % photos.length); }}>›</button>
-          <button className="lightbox-close" aria-label="Close" onClick={() => setOpen(null)}>×</button>
-        </div>
-      ) : null}
+      <Lightbox photos={photos} open={open} setOpen={setOpen} />
     </div>
+  );
+}
+
+/** Full-screen photo viewer with previous/next, arrow keys and Escape. */
+function Lightbox({ photos, open, setOpen }: { photos: Photo[]; open: number | null; setOpen: (f: (i: number | null) => number | null) => void }) {
+  useEffect(() => {
+    if (open === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(() => null);
+      if (e.key === "ArrowRight") setOpen((i) => (i === null ? i : (i + 1) % photos.length));
+      if (e.key === "ArrowLeft") setOpen((i) => (i === null ? i : (i - 1 + photos.length) % photos.length));
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open, photos.length, setOpen]);
+  if (open === null) return null;
+  // Rendered on <body> so the sticky header (and any animated parent) can't sit on top of it.
+  return createPortal(
+    <div className="lightbox" role="dialog" aria-modal="true" onClick={() => setOpen(() => null)}>
+      <figure onClick={(e) => e.stopPropagation()}>
+        <img src={cloudinaryImage(photos[open].url, { width: 1600 })} alt={photos[open].caption || ""} />
+        {photos[open].caption ? <figcaption>{photos[open].caption}</figcaption> : null}
+      </figure>
+      <button className="lightbox-nav prev" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); setOpen((i) => ((i ?? 0) - 1 + photos.length) % photos.length); }}>‹</button>
+      <button className="lightbox-nav next" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); setOpen((i) => ((i ?? 0) + 1) % photos.length); }}>›</button>
+      <button className="lightbox-close" aria-label="Close" onClick={() => setOpen(() => null)}>×</button>
+    </div>,
+    document.body,
+  );
+}
+
+/** All the shop's photos in a grid; tap one to see it full screen. */
+export function GalleryGrid({ photos }: { photos: Photo[] }) {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <>
+      <div className="gallery-grid">
+        {photos.map((p, i) => (
+          <button key={p.url} className="gallery-tile" onClick={() => setOpen(i)} aria-label={`${p.caption || "Photo"}, open full screen`}>
+            <img src={cloudinaryImage(p.url, { width: 640, height: 480, crop: "fill" })} alt={p.caption || ""} loading="lazy" decoding="async" />
+            {p.caption ? <span className="gallery-tile-caption">{p.caption}</span> : null}
+          </button>
+        ))}
+      </div>
+      <Lightbox photos={photos} open={open} setOpen={setOpen} />
+    </>
   );
 }

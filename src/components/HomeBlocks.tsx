@@ -4,7 +4,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useStore } from "@/lib/store-config";
-import { cloudinaryImage } from "@/lib/format";
+import { categoryHref, cloudinaryImage } from "@/lib/format";
 import type { Store } from "@/lib/types";
 import { GroceryIcon, iconForCategory } from "./GroceryIcons";
 import { Icon } from "./Icon";
@@ -13,17 +13,18 @@ import { OpenChip } from "./VisitUs";
 /** Tobacco and vape categories: never shown with pictures or as feature cards (UK advertising rules). */
 export const AGE_ONLY = /cigar|tobacco|vape|nicotine/i;
 
-const shopLink = (c: string) => `/shop?category=${encodeURIComponent(c)}`;
+const shopLink = categoryHref;
 const cardLabel = (store: Store | null, c: string) => store?.category_cards?.[c]?.label ?? c;
 const TINTS = ["green", "pink", "yellow", "blue"] as const;
 
 /** Phones, signed out: who we are, open now, address, two quick facts and a link to "Why shop local". */
-export function StoreIntro({ className = "" }: { className?: string }) {
+export function StoreIntro() {
   const { store } = useStore();
   if (!store) return null;
   const facts = (store.highlights ?? []).slice(-2);
   return (
-    <section className={`home-card store-intro ${className}`} aria-label="About the shop">
+    <section className="home-card store-intro has-bg" aria-label="About the shop">
+      <CardBackdrop />
       <div className="hc-top">
         <div>
           <p className="hc-eyebrow">Welcome to</p>
@@ -53,13 +54,21 @@ export function WelcomeCard({ firstName }: { firstName?: string }) {
   const { store } = useStore();
   if (!store) return null;
   return (
-    <section className="home-card welcome-card" aria-label="Welcome">
+    <section className="home-card welcome-card has-bg" aria-label="Welcome">
+      <CardBackdrop />
       <div className="hc-top">
         <h2 className="hc-hello">{firstName ? `Welcome back, ${firstName}` : `Welcome to ${store.name}`}</h2>
         <OpenChip />
       </div>
     </section>
   );
+}
+
+/** The shopfront photo, faded right back, behind the intro and welcome cards. */
+function CardBackdrop() {
+  const { store } = useStore();
+  if (!store?.hero_image_url) return null;
+  return <img className="hc-bg" src={cloudinaryImage(store.hero_image_url, { width: 1400, height: 520, crop: "fill" })} alt="" aria-hidden="true" />;
 }
 
 function SectionHead({ title, children }: { title: string; children?: ReactNode }) {
@@ -153,7 +162,7 @@ export function ShopByCategory({ categories }: { categories: string[] }) {
   );
 }
 
-/** Phones, signed out: six featured category cards and the first promo as a banner. */
+/** Shop by category: six featured category cards (store order, e.g. beers first) and the first promo as a banner. */
 export function FeaturedCategoryCards() {
   const { store } = useStore();
   const featured = (store?.featured_categories ?? []).filter((c) => !AGE_ONLY.test(c)).slice(0, 6);
@@ -178,14 +187,14 @@ export function FeaturedCategoryCards() {
   );
 }
 
-/** Phones: two shop photos side by side with captions. */
+/** A few shop photos with captions (two on phones, four on wider screens) and a link to the full gallery. */
 export function ShopPhotos() {
   const { store } = useStore();
-  const photos = (store?.gallery ?? []).slice(0, 2);
+  const photos = (store?.gallery ?? []).slice(0, 4);
   if (!photos.length) return null;
   return (
     <section className="home-section">
-      <SectionHead title="Inside the shop"><span className="home-aside">High Street view</span></SectionHead>
+      <SectionHead title="Inside the shop"><Link href="/gallery" className="home-link">See all photos <span aria-hidden="true">→</span></Link></SectionHead>
       <div className="shop-photos">
         {photos.map((p) => (
           <figure key={p.url} className="home-card shop-photo">

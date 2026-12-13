@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useStore } from "@/lib/store-config";
-import { cloudinaryImage } from "@/lib/format";
+import { cloudinaryImage, categoryHref } from "@/lib/format";
 
 /** "Everything for everyday life": photo cards that lead into the shop. */
 export function Lifestyle() {
@@ -34,7 +34,7 @@ export function Lifestyle() {
             </>
           );
           return c.category ? (
-            <Link key={c.title} href={`/shop?category=${encodeURIComponent(c.category)}`} className="lifestyle-card">
+            <Link key={c.title} href={categoryHref(c.category)} className="lifestyle-card">
               {body}
             </Link>
           ) : (

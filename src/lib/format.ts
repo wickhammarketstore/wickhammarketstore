@@ -72,3 +72,8 @@ export function productImage(url: string, width: number, edges: "normal" | "tigh
   const crop = edges === "tight" ? "c_crop,w_0.92,h_0.92,g_center" : "c_crop,w_0.97,h_0.97,g_north_west";
   return `${base}${marker}${crop}/e_trim:20/c_pad,w_${width},h_${width},b_white/f_auto,q_auto/${rest}`;
 }
+
+/** A category's own page (full-width product list). */
+export function categoryHref(category: string): string {
+  return `/category?c=${encodeURIComponent(category)}`;
+}

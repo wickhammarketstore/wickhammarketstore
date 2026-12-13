@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useStore } from "@/lib/store-config";
 import { AnimatePresence, motion } from "motion/react";
 import { GroceryIcon, iconForCategory, pastelFor } from "./GroceryIcons";
-import { cloudinaryImage, productImage } from "@/lib/format";
+import { cloudinaryImage, productImage, categoryHref } from "@/lib/format";
 import type { Store } from "@/lib/types";
 
 type Slide = {
@@ -69,7 +69,7 @@ export function FreshHero() {
 
   const s = slides[i];
   const items = (s.items ?? []).slice(0, SPOTS.length);
-  const href = s.href ?? (s.category ? `/shop?category=${encodeURIComponent(s.category)}` : null);
+  const href = s.href ?? (s.category ? categoryHref(s.category) : null);
 
   return (
     <section
@@ -194,7 +194,7 @@ export function FreshCategories({ categories, title = "Shop by category" }: { ca
         {categories.map((c, k) => {
           const pic = categoryImage(store, c);
           return (
-          <Link key={c} href={`/shop?category=${encodeURIComponent(c)}`} className={`fresh-cat ${k === 0 ? "main" : ""} ${pic && !pic.cutout ? "has-photo" : ""}`} style={{ background: pastelFor(c) }}>
+          <Link key={c} href={categoryHref(c)} className={`fresh-cat ${k === 0 ? "main" : ""} ${pic && !pic.cutout ? "has-photo" : ""}`} style={{ background: pastelFor(c) }}>
             {pic && !pic.cutout ? (
               <img className="fresh-cat-photo" src={cloudinaryImage(pic.image, { width: k === 0 ? 900 : 480, height: k === 0 ? 420 : 360, crop: "fill" })} alt="" loading="lazy" decoding="async" />
             ) : pic?.products ? (
@@ -238,7 +238,7 @@ export function FreshPromos() {
   return (
     <div className="fresh-promos">
       {promos.map((p) => {
-        const href = p.href ?? (p.category ? `/shop?category=${encodeURIComponent(p.category)}` : "/shop");
+        const href = p.href ?? (p.category ? categoryHref(p.category) : "/shop");
         return (
           <Link key={p.title} href={href} className="fresh-promo" style={{ background: p.bg ?? pastelFor(p.title) }}>
             <span className="fresh-promo-copy">
@@ -285,7 +285,7 @@ function PanelRow({ categories, start, open, setOpen }: { categories: string[]; 
       {categories.map((c, k) => {
         const pic = categoryImage(store, c);
         return (
-          <Link key={c} href={`/shop?category=${encodeURIComponent(c)}`}
+          <Link key={c} href={categoryHref(c)}
             className={`fresh-panel ${k === open ? "open" : ""} ${pic && !pic.cutout ? "has-photo" : ""}`}
             style={{ "--tint": pastelFor(c) } as CSSProperties}
             aria-label={`${c}: view products`}

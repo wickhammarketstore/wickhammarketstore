@@ -8,7 +8,7 @@ import { supabase, errorMessage } from "@/lib/supabase";
 import { useStore, usePageTitle } from "@/lib/store-config";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
-import { AddButton } from "@/components/AddButton";
+import { ProductCard, BasketBar } from "@/components/ProductCard";
 import { ProductDetail } from "@/components/ProductDetail";
 import { formatMoney, productImage } from "@/lib/format";
 import type { Offer, Product } from "@/lib/types";
@@ -16,6 +16,8 @@ import { PRODUCT_COLUMNS, fetchBestSellerIds, isOnOffer, offerBadge, offerCovers
 import { OfferCards } from "@/components/Offers";
 import { Spinner } from "@/components/Guards";
 import { GroceryIcon, iconForCategory, iconForProduct, pastelFor } from "@/components/GroceryIcons";
+
+import { categoryHref } from "@/lib/format";
 
 const OTHER = "Other";
 const OFFERS = "Offers";
@@ -26,63 +28,12 @@ const ROW = 10;
 const NO_PROMO = /tobacco|cigar|cigarette|vape|nicotine/i;
 const NICOTINE = /vape|nicotine/i;
 
-function ProductCard({ p, rank, onOpen }: { p: Product; rank?: number; onOpen: (p: Product) => void }) {
-  const { store } = useStore();
-  const onOffer = isOnOffer(p);
-  return (
-    <article className={`pcard ${onOffer ? "on-offer" : ""}`} data-product-id={p.id}>
-      <div className="pcard-art" style={{ background: pastelFor(p.category || OTHER) }} onClick={() => onOpen(p)}>
-        {p.image_url ? (
-          <img src={productImage(p.image_url, 400)} alt={p.name} loading="lazy" decoding="async" />
-        ) : (
-          <GroceryIcon name={iconForProduct(p.name, p.category)} size={96} />
-        )}
-        {p.age_restricted ? <span className="age-badge pcard-age" title="ID needed at collection">18+</span> : null}
-        {onOffer ? <span className="pcard-save">−{percentSaved(p)}%</span> : null}
-        {rank ? <span className="pcard-rank" aria-label={`Best seller number ${rank}`}>{rank}</span> : null}
-      </div>
-      <div className="pcard-body">
-        <h3 className="pcard-name"><button className="pcard-link" onClick={() => onOpen(p)}>{p.name}</button></h3>
-        {NICOTINE.test(p.category ?? "") ? <span className="nicotine-note">Contains nicotine</span> : null}
-        <div className="pcard-foot">
-          <span className="price">
-            {onOffer ? <s className="was-price">{formatMoney(store, p.price)}</s> : null}
-            <span className={onOffer ? "now-price" : undefined}>{formatMoney(store, priceOf(p))}</span>
-          </span>
-          <AddButton product={p} />
-        </div>
-      </div>
-    </article>
-  );
-}
-
 /** A big word for the colour-block header: the first word of the category, or SHOP. */
 function heroWord(category: string) {
   if (category === OFFERS || category.startsWith("offer:")) return "OFFERS";
   if (category === BEST) return "BEST";
   if (category === "All" || NO_PROMO.test(category)) return "SHOP";
   return (category.split(/[\s&,]+/)[0] || "SHOP").toUpperCase();
-}
-
-function BasketBar() {
-  const { count, subtotal, ready } = useCart();
-  const { role } = useAuth();
-  if (role === "staff") return null;
-  const { store } = useStore();
-  return (
-    <AnimatePresence>
-      {ready && count > 0 ? (
-        <motion.div className="basket-bar" initial={{ y: 90, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 90, opacity: 0 }}
-          transition={{ type: "spring", stiffness: 260, damping: 26 }}>
-          <Link href="/cart" className="basket-bar-link">
-            <span className="basket-bar-count">{count}</span>
-            <span className="basket-bar-text">{count === 1 ? "1 item" : `${count} items`} · {formatMoney(store, subtotal)}</span>
-            <span className="basket-bar-go">View basket <span aria-hidden="true">→</span></span>
-          </Link>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
-  );
 }
 
 function Catalog() {
@@ -310,7 +261,7 @@ function Catalog() {
                 {s.name} <span className="muted">({s.total})</span>
               </h2>
               {browsingAll && s.total > s.items.length ? (
-                <button className="link-button see-all" onClick={() => pickCategory(s.name)}>See all {s.total} →</button>
+                <Link className="link-button see-all" href={categoryHref(s.name)}>See all {s.total} →</Link>
               ) : null}
             </div>
             {/(beer|wine|spirit|cigar|tobacco|vape|nicotine)/i.test(s.name) ? (
@@ -320,9 +271,9 @@ function Catalog() {
             <div className={browsingAll ? "pcard-row" : "pcard-grid"}>
               {s.items.map((p) => <ProductCard key={p.id} p={p} onOpen={openProduct} />)}
               {browsingAll && s.total > s.items.length ? (
-                <button className="pcard-more" onClick={() => pickCategory(s.name)}>
+                <Link className="pcard-more" href={categoryHref(s.name)}>
                   <span>See all</span><strong>{s.total}</strong><span aria-hidden="true">→</span>
-                </button>
+                </Link>
               ) : null}
             </div>
           </section>

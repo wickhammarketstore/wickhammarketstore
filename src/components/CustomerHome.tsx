@@ -5,7 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import { useStore } from "@/lib/store-config";
-import { cloudinaryImage, formatMoney } from "@/lib/format";
+import { cloudinaryImage, formatMoney, categoryHref } from "@/lib/format";
 import type { Order } from "@/lib/types";
 import { StatusBadge } from "./StatusTrail";
 import { VisitUs } from "./VisitUs";
@@ -13,7 +13,7 @@ import { Icon } from "./Icon";
 import { Lifestyle } from "./Lifestyle";
 import { HomeOffers } from "./Offers";
 import { FreshHero } from "./Fresh";
-import { WelcomeCard, ShopByCategory, WhyLocalCard } from "./HomeBlocks";
+import { WelcomeCard, FeaturedCategoryCards, WhyLocalCard } from "./HomeBlocks";
 
 /** Signed-in customer home: cover photo, then the main options. */
 export function CustomerHome() {
@@ -88,7 +88,7 @@ export function CustomerHome() {
         {openOrderList}
         <FreshHero />
         <HomeOffers />
-        <ShopByCategory categories={orderedCategories} />
+        <FeaturedCategoryCards />
         <WhyLocalCard />
         <section className="home-section"><VisitUs /></section>
       </div>
@@ -153,7 +153,7 @@ export function CustomerHome() {
           <h2 className="section-title left">Shop by category</h2>
           <div className="category-tiles">
             {orderedCategories.map((c) => (
-              <Link key={c} href={`/shop?category=${encodeURIComponent(c)}`} className="category-tile">
+              <Link key={c} href={categoryHref(c)} className="category-tile">
                 {c}
               </Link>
             ))}
