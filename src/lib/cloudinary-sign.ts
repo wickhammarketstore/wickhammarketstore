@@ -2,7 +2,7 @@
  * Server side of staff photo uploads: checks the caller is a signed-in STAFF user (via Supabase),
  * then signs one Cloudinary upload. The Cloudinary secret never reaches the browser.
  *
- * Used by the Cloudflare Pages Function (functions/api/cloudinary-sign.ts) in production and by a
+ * Used by the Cloudflare Worker (worker/index.ts) in production and by a
  * dev-only Next route locally. Uses only Web APIs (fetch, crypto.subtle), so it runs in both.
  */
 export interface SignEnv {

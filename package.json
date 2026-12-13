@@ -7,7 +7,8 @@
     "dev": "next dev",
     "build": "next build && node scripts/postbuild.mjs",
     "typecheck": "tsc --noEmit",
-    "preview": "npx -y wrangler@latest pages dev out --port 8788",
+    "preview": "wrangler dev --port 8788",
+    "deploy": "wrangler deploy",
     "create-staff": "node scripts/create-staff.mjs",
     "test:security": "node tests/security.mjs",
     "test:e2e": "node tests/e2e.mjs",
@@ -33,6 +34,7 @@
     "@types/react-dom": "^19",
     "exceljs": "^4.4.0",
     "playwright": "^1.65.2",
-    "typescript": "~5.9.0"
+    "typescript": "~5.9.0",
+    "wrangler": "^4.172.1"
   }
 }

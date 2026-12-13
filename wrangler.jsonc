@@ -1,0 +1,26 @@
+// Cloudflare Worker for the live site: serves the static export in ./out, and runs
+// worker/index.ts only for /api/* (the staff photo-upload signer).
+//
+// Secrets are NOT in this file. Set them once in the dashboard (Worker > Settings >
+// Variables and Secrets, type "Secret"): CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wickhammarketstore",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    // Public values: they already appear in the site's own code and image links.
+    "NEXT_PUBLIC_SUPABASE_URL": "https://dlrrvebctfbjfyspfmmu.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_KnpCR1xBewACmzzGuIeYeA_2tXcnaaT",
+    "CLOUDINARY_CLOUD_NAME": "tdbiylpk",
+    "CLOUDINARY_PRODUCT_FOLDER": "wickham/products"
+  },
+  "observability": { "enabled": true }
+}
