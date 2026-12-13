@@ -2019,3 +2019,18 @@ body.pd-open .tabbar, body.pd-open .basket-bar { display: none !important; }
 .site-footer { background-image:
   radial-gradient(55% 80% at 100% 100%, rgba(139, 92, 246, 0.5) 0%, rgba(139, 92, 246, 0) 65%),
   radial-gradient(45% 60% at 0% 0%, rgba(139, 92, 246, 0.25) 0%, rgba(139, 92, 246, 0) 60%) !important; }
+
+/* =============================================================================
+   Owner, 14 Dec 2026: purple ONLY on the In-store services band, the Shop / category page
+   headers and the home welcome card. Everywhere else on the customer site: no purple.
+   ============================================================================= */
+.home-v2 .visit { background: #fffdf9 !important; border-color: var(--line) !important; }
+.site-footer { background-image: none !important; }
+.promo-banner.tint-green { background: var(--forest) !important; }
+.promo-banner .pb-btn { background: var(--sand) !important; color: var(--forest) !important; }
+.pcard-save { background: #9b111e !important; box-shadow: 0 4px 10px rgba(155, 17, 30, 0.3) !important; }
+.offer-chip { background: #9b111e !important; }
+.why-card .home-link { color: var(--forest) !important; }
+.cat-card:hover .cc-go { background: var(--forest) !important; color: #fff !important; }
+.home-v2 > .cta-band { background-image: none !important; }
+.fresh-dots button.on { background: #9b111e !important; }
