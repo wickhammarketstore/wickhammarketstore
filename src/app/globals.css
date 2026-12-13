@@ -1835,3 +1835,18 @@ body.pd-open .tabbar, body.pd-open .basket-bar { display: none !important; }
   .ft-bottom { flex-direction: column; align-items: flex-start; margin-top: 14px; }
 }
 .site-footer .ft-blurb { margin-top: 14px; } .site-footer .ft-brand strong { font-size: 19px; }
+
+/* Shop page: search, offers, best sellers, then every category as a card (each opens its own page) */
+.shop-v2 { width: calc(100% - 2.5rem); max-width: 1180px; margin: 0 auto; padding: 0.5rem 0 3rem; }
+.shop-v2 .shop-head { background: #f6ecd9; border-color: #eadbc0; }
+.shop-v2 .cat-section, .shop-v2 .shop-offers { margin-top: 20px; }
+.shop-v2 .cat-heading h2 { font-family: var(--serif) !important; font-weight: 700; font-size: 22px !important; color: #231919; letter-spacing: 0 !important; }
+.shop-v2 .cat-heading { align-items: center; }
+.shop-v2 .cat-cards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.shop-back { display: inline-block; margin: 0 0 4px; font-weight: 700; color: var(--brand); }
+.cc-count { font-size: 12px; font-weight: 700; opacity: 0.75; margin-top: 2px; }
+.md-chip small { font-weight: 600; opacity: 0.7; }
+@media (max-width: 760px) {
+  .shop-v2 { width: calc(100% - 1.5rem); padding-bottom: 6.5rem; }
+  .shop-v2 .cat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

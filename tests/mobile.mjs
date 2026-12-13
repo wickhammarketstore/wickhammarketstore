@@ -50,9 +50,14 @@ try {
     await p.locator(".tabbar .tab-badge").waitFor({ state: "detached", timeout: T });
   });
 
-  await step("Category pills filter the shop", async () => {
-    await p.locator(".cat-pill").nth(1).click();
-    await p.locator(".pcard-grid").first().waitFor({ timeout: T });
+  await step("Shop lists every category as a card that opens its own page; search shows results full width", async () => {
+    await p.goto(BASE + "/shop");
+    await p.locator(".shop-v2 .cat-card").first().click();
+    await p.waitForURL(/\/category\/?\?c=/, { timeout: T });
+    await p.locator(".catpage-grid .pcard").first().waitFor({ timeout: T });
+    await p.goto(BASE + "/shop");
+    await p.fill('input[type="search"]', "milk");
+    await p.locator('[data-testid="catalog"] .pcard').first().waitFor({ timeout: T });
   });
 
   await step("Phone home follows the design: intro, hero, services, category cards, shop photos, Find us", async () => {

@@ -81,7 +81,7 @@ function SectionHead({ title, children }: { title: string; children?: ReactNode 
 }
 
 /** Pastel category cards: icon and arrow on top, name and a one-line note below. */
-export function CategoryCards({ categories }: { categories: string[] }) {
+export function CategoryCards({ categories, counts }: { categories: string[]; /** product count per category (shop page) */ counts?: Map<string, number> }) {
   const { store } = useStore();
   if (!categories.length) return null;
   return (
@@ -96,6 +96,7 @@ export function CategoryCards({ categories }: { categories: string[] }) {
             </span>
             <span className="cc-name">{cardLabel(store, c)}</span>
             {note ? <span className="cc-note">{note}</span> : null}
+            {counts?.get(c) ? <span className="cc-count">{counts.get(c)} products</span> : null}
           </Link>
         );
       })}
@@ -104,12 +105,12 @@ export function CategoryCards({ categories }: { categories: string[] }) {
 }
 
 /** The departments without a card, as chips; tobacco and vapes in their own 18+ group (names only). */
-export function MoreDepartments({ categories, id }: { categories: string[]; id?: string }) {
+export function MoreDepartments({ categories, id, heading, counts }: { categories: string[]; id?: string; heading?: string; counts?: Map<string, number> }) {
   const { store } = useStore();
   const normal = categories.filter((c) => !AGE_ONLY.test(c));
   const age = categories.filter((c) => AGE_ONLY.test(c));
   if (!categories.length) return null;
-  const title = "More departments";
+  const title = heading ?? "More departments";
   return (
     <div className="home-card more-depts" id={id}>
       <div className="md-head">
@@ -130,7 +131,7 @@ export function MoreDepartments({ categories, id }: { categories: string[]; id?:
           <p><span className="age-badge">18+</span> Age-restricted counter (ID required on collection)</p>
           <div className="md-chips">
             {age.map((c) => (
-              <Link key={c} href={shopLink(c)} className="md-chip plain">{cardLabel(store, c)}</Link>
+              <Link key={c} href={shopLink(c)} className="md-chip plain">{cardLabel(store, c)}{counts?.get(c) ? <small> · {counts.get(c)}</small> : null}</Link>
             ))}
           </div>
         </div>

@@ -133,11 +133,12 @@ function Footer() {
             </dl>
           </section>
         ) : null}
-        {store.phone || store.email ? (
+        {store.phone || store.email || store.facebook_url ? (
           <section className="ft-box">
             <h4>Contact</h4>
             {store.phone ? <a className="ft-contact" href={`tel:${store.phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" size={14} /> {store.phone}</a> : null}
             {store.email ? <a className="ft-contact" href={`mailto:${store.email}`}><Icon name="mail" size={14} /> {store.email}</a> : null}
+            {store.facebook_url ? <a className="ft-contact" href={store.facebook_url} target="_blank" rel="noopener noreferrer"><Icon name="facebook" size={14} /> Follow us on Facebook</a> : null}
           </section>
         ) : null}
       </div>

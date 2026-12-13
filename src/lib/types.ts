@@ -8,6 +8,8 @@ export interface Store {
   address: string | null;
   phone: string | null;
   email: string | null;
+  /** The shop's Facebook page */
+  facebook_url?: string | null;
   opening_hours: string | null;
   categories: string[];
   logo_url: string | null;
