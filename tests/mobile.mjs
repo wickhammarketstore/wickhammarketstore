@@ -55,15 +55,14 @@ try {
     await p.locator(".pcard-grid").first().waitFor({ timeout: T });
   });
 
-  await step("Gallery is a swipeable carousel", async () => {
+  await step("Phone home follows the design: intro, hero, services, category cards, shop photos, Find us", async () => {
     await p.goto(BASE + "/");
-    const track = p.locator(".carousel-track");
-    await p.locator(".fresh-hero").waitFor({ timeout: T });
-    await track.waitFor({ timeout: T });
-    await track.scrollIntoViewIfNeeded();
-    await p.locator(".carousel-count", { hasText: "1 /" }).waitFor({ timeout: T });
-    await p.click('.carousel-arrow[aria-label="Next photo"]');
-    await p.locator(".carousel-count", { hasText: "2 /" }).waitFor({ timeout: T });
+    const order = [".store-intro", ".fresh-hero", ".services-band", ".cat-card", ".shop-photo", "#find-us", ".cta-band"];
+    for (const s of order) await p.locator(s).first().waitFor({ state: "attached", timeout: T });
+    const ys = [];
+    for (const s of order) ys.push(await p.locator(s).first().evaluate((el) => el.getBoundingClientRect().top + window.scrollY));
+    if (ys.some((y, i) => i && y <= ys[i - 1])) throw new Error("blocks out of order: " + ys.join(", "));
+    if (await p.locator(".fresh-panel").first().isVisible()) throw new Error("desktop panels showing on a phone");
   });
 
   await step("No uncaught JavaScript errors", async () => {

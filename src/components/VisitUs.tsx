@@ -41,8 +41,8 @@ function openNow(lines: string[], now: Date): { open: boolean; until?: string } 
   return understood ? { open: false } : null;
 }
 
-/** Find us: signpost and address side by side, opening hours with a live open/closed label, contact buttons and the map. */
-export function VisitUs() {
+/** Whether the shop is open right now (updates every minute). Null until mounted or if the hours can't be read. */
+export function useOpenStatus() {
   const { store } = useStore();
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
@@ -50,9 +50,27 @@ export function VisitUs() {
     const t = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(t);
   }, []);
+  const hours = (store?.opening_hours ?? "").split(/\r?\n/).filter(Boolean);
+  return now ? openNow(hours, now) : null;
+}
+
+/** "Open now · until 9pm" / "Closed now" pill. */
+export function OpenChip({ withTime = true }: { withTime?: boolean }) {
+  const status = useOpenStatus();
+  if (!status) return null;
+  return (
+    <span className={`open-chip ${status.open ? "is-open" : "is-closed"}`} role="status">
+      <span className="open-dot" aria-hidden="true" />
+      {status.open ? (withTime ? `Open now · until ${status.until}` : "Open now") : "Closed now"}
+    </span>
+  );
+}
+
+/** Find us: signpost beside the heading and address, opening hours with a live open/closed label, the map, contact buttons. */
+export function VisitUs() {
+  const { store } = useStore();
   if (!store) return null;
   const hours = (store.opening_hours ?? "").split(/\r?\n/).filter(Boolean);
-  const status = now ? openNow(hours, now) : null;
   const mapSrc = store.address
     ? `https://www.google.com/maps?q=${encodeURIComponent(store.address)}&z=16&output=embed`
     : null;
@@ -60,28 +78,23 @@ export function VisitUs() {
   return (
     <div className="visit" id="find-us">
       <div className="visit-info">
-        <h2 className="section-title left">Find us</h2>
         <div className="visit-where">
           <Signpost />
-          {store.address ? (
-            <address className="visit-address">
-              <strong>{store.name}</strong>
-              {store.address.split(",").map((part, i) => (
-                <span key={i}>{part.trim()}</span>
-              ))}
-            </address>
-          ) : null}
+          <div className="visit-where-text">
+            <h2 className="section-title left">Find us</h2>
+            {store.address ? (
+              <address className="visit-address">
+                <strong>{store.name}</strong>
+                <span>{store.address}</span>
+              </address>
+            ) : null}
+          </div>
         </div>
         {hours.length ? (
           <div className="hours">
             <div className="hours-head">
               <h3>Opening hours</h3>
-              {status ? (
-                <span className={`open-chip ${status.open ? "is-open" : "is-closed"}`}>
-                  <span className="open-dot" aria-hidden="true" />
-                  {status.open ? `Open now · until ${status.until}` : "Closed now"}
-                </span>
-              ) : null}
+              <OpenChip />
             </div>
             <dl className="hours-list">
               {hours.map((line) => {
@@ -104,7 +117,7 @@ export function VisitUs() {
           ) : null}
           {store.phone ? (
             <a className="btn btn-outline" href={`tel:${store.phone.replace(/[^\d+]/g, "")}`}>
-              Call {store.phone}
+              Call store
             </a>
           ) : null}
           {store.email ? (

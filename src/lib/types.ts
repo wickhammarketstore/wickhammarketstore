@@ -40,6 +40,10 @@ export interface Store {
    */
   /** Per category: a photo URL, a cut-out, or a few product pack shots (fanned on the tile). */
   category_images: Record<string, string | { image: string; cutout?: boolean } | { products: string[] }>;
+  /** Home category cards: short label and one-line note per category */
+  category_cards?: Record<string, { label?: string; note?: string }>;
+  /** Photo for the home page's "Why shop local?" card (falls back to the first why_shop image) */
+  why_image?: string | null;
   /** In-store services (Post Office, lottery, PayPoint...) */
   services: { icon?: string; title: string; text?: string; /** photo tile instead of the icon */ image?: string }[];
   currency: string;

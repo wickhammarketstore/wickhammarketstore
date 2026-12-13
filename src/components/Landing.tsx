@@ -8,7 +8,8 @@ import { VisitUs } from "./VisitUs";
 import { Lifestyle } from "./Lifestyle";
 import { Reveal } from "./Reveal";
 import { HomeOffers } from "./Offers";
-import { FreshHero, FreshCategories, FreshCategoryPanels, FreshPromos, FreshWelcome, FreshServices } from "./Fresh";
+import { FreshHero, FreshCategoryPanels, FreshPromos, FreshWelcome, FreshServices } from "./Fresh";
+import { StoreIntro, FeaturedCategoryCards, ShopPhotos } from "./HomeBlocks";
 
 export function Landing() {
   const { store, design } = useStore();
@@ -95,23 +96,28 @@ function FreshLanding() {
   const { store } = useStore();
   if (!store) return null;
   return (
-    <div className="landing fresh-landing">
+    <div className="landing fresh-landing home-v2">
+      {/* Phones: intro card first, then the hero. Wider screens keep the hero on top with the welcome band under it. */}
+      <StoreIntro className="m-only" />
       <FreshHero />
-      <FreshWelcome />
+      <div className="d-only"><FreshWelcome /></div>
       <HomeOffers />
       <Reveal><FreshServices backdrop={store.textures?.counter} /></Reveal>
-      <section className="section">
+      {/* Phones: category cards and one promo banner. Wider screens: the expanding panels and all promos. */}
+      <div className="m-only"><FeaturedCategoryCards /></div>
+      <section className="section d-only">
         <div className="fresh-cats-head"><h2>Shop by category</h2><a href="/shop" className="fresh-link">View all →</a></div>
         <Reveal><FreshCategoryPanels categories={(store.featured_categories ?? []).slice(0, 6)} /></Reveal>
       </section>
-      <section className="section"><Reveal><FreshPromos /></Reveal></section>
-      <section className="section"><Reveal><VisitUs /></Reveal></section>
+      <section className="section d-only"><Reveal><FreshPromos /></Reveal></section>
+      <div className="m-only"><ShopPhotos /></div>
       {store.gallery?.length ? (
-        <section className="section">
+        <section className="section d-only">
           <h2 className="section-title">Inside the shop</h2>
           <Gallery photos={store.gallery} />
         </section>
       ) : null}
+      <section className="section"><Reveal><VisitUs /></Reveal></section>
       <section className="section cta-band tex-waves">
         <h2>Ready to order?</h2>
         <p>Create a free account in a minute. Pay when you collect.</p>

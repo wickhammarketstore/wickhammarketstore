@@ -12,7 +12,8 @@ import { VisitUs } from "./VisitUs";
 import { Icon } from "./Icon";
 import { Lifestyle } from "./Lifestyle";
 import { HomeOffers } from "./Offers";
-import { FreshHero, FreshCategoryPanels } from "./Fresh";
+import { FreshHero } from "./Fresh";
+import { WelcomeCard, ShopByCategory, WhyLocalCard } from "./HomeBlocks";
 
 /** Signed-in customer home: cover photo, then the main options. */
 export function CustomerHome() {
@@ -79,30 +80,17 @@ export function CustomerHome() {
     </section>
   ) : null;
 
-  // Fresh design: the same animated basket hero and category panels as the signed-out page.
+  // Fresh design: welcome card, basket hero, category cards, why shop local, Find us (same order on every screen size).
   if (design === "fresh") {
     return (
-      <div className="home fresh-landing fresh-home">
-        <FreshHero />
-        <section className="welcome-strip">
-          <h2>{firstName ? `Welcome back, ${firstName}` : `Welcome to ${store.name}`}</h2>
-          <nav className="ws-links" aria-label="Your account">
-            {isStaff ? (
-              <Link href="/admin" className="ws-link"><Icon name="orders" /> Staff portal</Link>
-            ) : (
-              <Link href="/orders" className="ws-link"><Icon name="orders" /> My orders</Link>
-            )}
-            {store.address ? <a href="#find-us" className="ws-link"><Icon name="pin" /> Find us</a> : null}
-          </nav>
-        </section>
+      <div className="home fresh-landing fresh-home home-v2">
+        <WelcomeCard firstName={firstName} />
         {openOrderList}
+        <FreshHero />
         <HomeOffers />
-        <section className="section">
-          <div className="fresh-cats-head"><h2>Shop by category</h2><Link href="/shop" className="fresh-link">View all →</Link></div>
-          <FreshCategoryPanels categories={orderedCategories} />
-        </section>
-        <section className="section"><VisitUs /></section>
-        {whyShopLocal}
+        <ShopByCategory categories={orderedCategories} />
+        <WhyLocalCard />
+        <section className="home-section"><VisitUs /></section>
       </div>
     );
   }

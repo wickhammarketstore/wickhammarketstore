@@ -115,14 +115,14 @@ try {
     await cust.locator('.site-header a:has-text("My orders")').waitFor({ timeout: T });
   });
 
-  await step("Signed-in home shows the basket hero, welcome strip and category panels", async () => {
+  await step("Signed-in home shows the welcome card, basket hero and category cards", async () => {
     await cust.locator(".fresh-hero, .cover").first().waitFor({ timeout: T });
-    for (const t of ["My orders", "Find us"]) await cust.locator(".ws-link, .option", { hasText: t }).first().waitFor({ timeout: T });
-    await cust.locator(".fresh-panel, .category-tile").first().waitFor({ timeout: T });
+    await cust.locator(".hc-hello, .cover h1", { hasText: "Welcome back" }).first().waitFor({ timeout: T });
+    await cust.locator(".cat-card, .category-tile").first().waitFor({ timeout: T });
   });
 
   await step("Signed-in home links to the Why shop local page", async () => {
-    await cust.click(".why-promo");
+    await cust.click(".why-card, .why-promo");
     await cust.waitForURL(/\/why-shop-local$/, { timeout: T });
     await cust.locator("h1", { hasText: "Why shop local?" }).waitFor({ timeout: T });
     await cust.locator(".why-row").first().waitFor({ timeout: T });
