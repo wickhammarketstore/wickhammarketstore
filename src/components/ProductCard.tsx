@@ -15,7 +15,7 @@ const OTHER = "Other";
 const NICOTINE = /vape|nicotine/i;
 
 /** A product tile: photo (or drawn icon), name, price and the add button. */
-export function ProductCard({ p, rank, onOpen }: { p: Product; rank?: number; onOpen: (p: Product) => void }) {
+export function ProductCard({ p, onOpen }: { p: Product; onOpen: (p: Product) => void }) {
   const { store } = useStore();
   const onOffer = isOnOffer(p);
   return (
@@ -28,7 +28,6 @@ export function ProductCard({ p, rank, onOpen }: { p: Product; rank?: number; on
         )}
         {p.age_restricted ? <span className="age-badge pcard-age" title="ID needed at collection">18+</span> : null}
         {onOffer ? <span className="pcard-save">−{percentSaved(p)}%</span> : null}
-        {rank ? <span className="pcard-rank" aria-label={`Best seller number ${rank}`}>{rank}</span> : null}
       </div>
       <div className="pcard-body">
         <h3 className="pcard-name"><button className="pcard-link" onClick={() => onOpen(p)}>{p.name}</button></h3>

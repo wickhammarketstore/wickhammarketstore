@@ -179,7 +179,7 @@ function Catalog() {
           {pickedOffer && !specialItems.length && products ? <div className="empty muted">This offer has nothing in stock right now.</div> : null}
           {products && !specialItems.length && q ? <div className="empty muted">No products match “{query}”.</div> : null}
           <div className="pcard-grid catpage-grid" data-testid="catalog">
-            {specialItems.map((p) => <ProductCard key={p.id} p={p} rank={category === BEST ? bestSellers.indexOf(p) + 1 : undefined} onOpen={openProduct} />)}
+            {specialItems.map((p) => <ProductCard key={p.id} p={p} onOpen={openProduct} />)}
           </div>
         </section>
       ) : null}
@@ -203,7 +203,7 @@ function Catalog() {
                 <button className="link-button see-all" onClick={() => pickCategory(BEST)}>See all →</button>
               </div>
               <div className="pcard-row">
-                {bestSellers.slice(0, 12).map((p, i) => <ProductCard key={p.id} p={p} rank={i + 1} onOpen={openProduct} />)}
+                {bestSellers.slice(0, 12).map((p) => <ProductCard key={p.id} p={p} onOpen={openProduct} />)}
                 {bestSellers.length > 12 ? (
                   <button className="pcard-more" onClick={() => pickCategory(BEST)}>
                     <span>See all</span><strong>{bestSellers.length}</strong><span aria-hidden="true">→</span>
