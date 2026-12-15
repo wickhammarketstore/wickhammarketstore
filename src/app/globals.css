@@ -2041,3 +2041,19 @@ body.pd-open .tabbar, body.pd-open .basket-bar { display: none !important; }
 .ag-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--line); }
 .ag-item .row { gap: 0.4rem; align-items: center; }
 .totals.service-charge { font-weight: 400; font-size: 0.95em; color: var(--text); border-top: 0; padding-bottom: 0; }
+
+/* New-order alerts (staff pages) */
+.btn.small { padding: 0.45rem 0.9rem; font-size: 0.88rem; }
+.alerts-off { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.alerts-pill { position: fixed; right: 16px; bottom: 16px; z-index: 150; font: inherit; font-size: 0.8rem; font-weight: 600; padding: 0.45rem 0.85rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); box-shadow: var(--shadow); cursor: pointer; }
+.alerts-pill.blocked { background: var(--warn-bg); color: var(--warn); border-color: color-mix(in srgb, var(--accent) 45%, transparent); cursor: default; }
+.order-toasts { position: fixed; top: 16px; right: 16px; z-index: 150; display: grid; gap: 0.6rem; width: min(340px, calc(100vw - 32px)); }
+.order-toast { background: var(--surface); border: 2px solid var(--brand); border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 0.85rem 1rem; display: grid; gap: 0.45rem; animation: ot-in 0.35s ease-out; }
+.ot-head { display: flex; align-items: center; gap: 0.5rem; color: var(--brand); font-size: 1.05rem; }
+.ot-bell { display: inline-block; animation: ot-ring 1.2s ease-in-out infinite; transform-origin: 50% 0; }
+.ot-x { margin-left: auto; border: 0; background: none; font-size: 1.4rem; line-height: 1; color: var(--muted); cursor: pointer; padding: 0 0.2rem; }
+.ot-body { color: var(--text); }
+.order-toast .btn { justify-self: start; }
+@keyframes ot-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@keyframes ot-ring { 0%, 50%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(14deg); } 20%, 40% { transform: rotate(-14deg); } }
+@media (prefers-reduced-motion: reduce) { .order-toast, .ot-bell { animation: none; } }
