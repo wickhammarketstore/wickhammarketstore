@@ -2,10 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { supabase } from "@/lib/supabase";
+import { supabase, errorMessage } from "@/lib/supabase";
 import { useStore } from "@/lib/store-config";
 import { formatMoney } from "@/lib/format";
 import type { Order } from "@/lib/types";
+import {
+  addStaffAppManifest,
+  disablePush,
+  enablePush,
+  isIOS,
+  pushState,
+  sendTestPush,
+  type PushState,
+} from "@/lib/push";
 
 // New-order alerts for staff: a chime, an on-screen card and (if allowed) a browser notification,
 // on every staff page. The chime repeats until someone opens or dismisses the order, so a busy
@@ -60,9 +69,11 @@ export default function OrderAlerts() {
   const [on, setOn] = useState<boolean | null>(null);
   const [pending, setPending] = useState<NewOrder[]>([]);
   const [soundBlocked, setSoundBlocked] = useState(false);
+  const [panel, setPanel] = useState(false);
   const onRef = useRef(false);
 
   useEffect(() => {
+    addStaffAppManifest();
     const v = localStorage.getItem(PREF) === "on";
     setOn(v);
     onRef.current = v;
@@ -177,7 +188,6 @@ export default function OrderAlerts() {
   }
 
   function turnOff() {
-    if (!window.confirm("Turn off new-order alerts on this device?")) return;
     localStorage.setItem(PREF, "off");
     onRef.current = false;
     setOn(false);
@@ -199,23 +209,30 @@ export default function OrderAlerts() {
             Turn on sound &amp; pop-ups
           </button>
         </div>
-      ) : (
-        createPortal(
+      ) : null}
+      {createPortal(
+        <>
           <button
-            className={`alerts-pill ${soundBlocked ? "blocked" : ""}`}
-            onClick={soundBlocked ? undefined : turnOff}
-            title={
-              soundBlocked
-                ? "Click anywhere to allow sound"
-                : "Turn order alerts off"
-            }
+            className={`alerts-pill ${soundBlocked && on ? "blocked" : ""}`}
+            onClick={() => setPanel((v) => !v)}
+            aria-expanded={panel}
           >
-            {soundBlocked
-              ? "🔇 Click anywhere to allow sound"
-              : `🔔 Order alerts on${denied ? " (sound only)" : ""}`}
-          </button>,
-          document.body,
-        )
+            {!on
+              ? "🔕 Order alerts off"
+              : soundBlocked
+                ? "🔇 Click anywhere to allow sound"
+                : `🔔 Order alerts on${denied ? " (sound only)" : ""}`}
+          </button>
+          {panel ? (
+            <AlertSettings
+              soundOn={on}
+              onSoundOn={turnOn}
+              onSoundOff={turnOff}
+              onClose={() => setPanel(false)}
+            />
+          ) : null}
+        </>,
+        document.body,
       )}
       {pending.length
         ? createPortal(
@@ -253,5 +270,160 @@ export default function OrderAlerts() {
           )
         : null}
     </>
+  );
+}
+
+// The panel behind the "Order alerts" pill: sound on this screen, notifications when the site is
+// closed (web push, per device) and the address order emails go to.
+function AlertSettings({
+  soundOn,
+  onSoundOn,
+  onSoundOff,
+  onClose,
+}: {
+  soundOn: boolean;
+  onSoundOn: () => void;
+  onSoundOff: () => void;
+  onClose: () => void;
+}) {
+  const [push, setPush] = useState<PushState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [emails, setEmails] = useState("");
+  const [savedEmails, setSavedEmails] = useState<string | null>(null);
+
+  useEffect(() => {
+    pushState().then(setPush).catch(() => setPush("unsupported"));
+    supabase
+      .from("order_alert_settings")
+      .select("emails")
+      .maybeSingle()
+      .then(({ data }) => {
+        setEmails(data?.emails ?? "");
+        setSavedEmails(data?.emails ?? "");
+      });
+  }, []);
+
+  async function run(fn: () => Promise<string | void>) {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const m = await fn();
+      if (m) setMsg(m);
+    } catch (e) {
+      setMsg(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const emailList = emails
+    .split(/[,;\s]+/)
+    .map((e) => e.trim())
+    .filter(Boolean);
+  const emailsValid = emailList.every((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
+
+  return (
+    <div className="alerts-panel" role="dialog" aria-label="Order alerts">
+      <div className="ap-head">
+        <strong>Order alerts</strong>
+        <button className="ot-x" aria-label="Close" onClick={onClose}>
+          ×
+        </button>
+      </div>
+
+      <section>
+        <h4>On this screen</h4>
+        <p className="muted small">Chime and pop-up while a staff page is open.</p>
+        {soundOn ? (
+          <button className="btn small secondary" onClick={onSoundOff}>
+            Turn off
+          </button>
+        ) : (
+          <button className="btn small" onClick={onSoundOn}>
+            Turn on
+          </button>
+        )}
+      </section>
+
+      <section>
+        <h4>When the site is closed</h4>
+        <p className="muted small">A notification on this phone, tablet or computer for every new order.</p>
+        {push === null ? <p className="muted small">Checking…</p> : null}
+        {push === "unsupported" ? (
+          <p className="small">This browser can&apos;t show notifications when closed. Try Chrome, Edge or Safari.</p>
+        ) : null}
+        {push === "ios-install" ? (
+          <p className="small">
+            On {isIOS() && /iPad/.test(navigator.userAgent) ? "iPad" : "iPhone"}: tap <b>Share</b> → <b>Add to Home Screen</b>, open
+            <b> Wickham Staff</b> from the home screen, sign in, then come back here.
+          </p>
+        ) : null}
+        {push === "denied" ? (
+          <p className="small">
+            Notifications are blocked for this site. Allow them in the browser or phone settings, then reopen this panel.
+          </p>
+        ) : null}
+        {push === "off" ? (
+          <button className="btn small" disabled={busy} onClick={() => run(async () => setPush(await enablePush()))}>
+            Turn on for this device
+          </button>
+        ) : null}
+        {push === "on" ? (
+          <div className="row" style={{ gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+            <span className="small ap-on">✓ On for this device</span>
+            <button
+              className="btn small"
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  const n = await sendTestPush();
+                  return n ? `Test sent to ${n} device${n === 1 ? "" : "s"}. It should arrive in a few seconds.` : "No devices saved yet.";
+                })
+              }
+            >
+              Send test
+            </button>
+            <button className="btn small secondary" disabled={busy} onClick={() => run(async () => setPush(await disablePush()))}>
+              Turn off
+            </button>
+          </div>
+        ) : null}
+      </section>
+
+      <section>
+        <h4>Email new orders to</h4>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(async () => {
+              const value = emailList.join(", ") || null;
+              const { data: st } = await supabase.from("stores").select("id").limit(1).single();
+              const { error } = await supabase
+                .from("order_alert_settings")
+                .upsert({ store_id: st?.id, emails: value, updated_at: new Date().toISOString() });
+              if (error) throw error;
+              setSavedEmails(value ?? "");
+              return value ? "Saved. Every new order will be emailed there." : "Order emails turned off.";
+            });
+          }}
+        >
+          <input
+            type="text"
+            inputMode="email"
+            placeholder="shop@example.com"
+            value={emails}
+            onChange={(e) => setEmails(e.target.value)}
+            aria-label="Email addresses for new orders"
+          />
+          <button className="btn small" disabled={busy || !emailsValid || emails === (savedEmails ?? "")}>
+            Save
+          </button>
+        </form>
+        <p className="muted small">Several addresses? Separate them with commas.</p>
+      </section>
+
+      {msg ? <p className="small ap-msg">{msg}</p> : null}
+    </div>
   );
 }
