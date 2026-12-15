@@ -11,6 +11,7 @@ import { useCart } from "@/lib/cart";
 import { cloudinaryImage } from "@/lib/format";
 import { BackBar } from "./BackBar";
 import { TabBar } from "./TabBar";
+import OrderAlerts from "./OrderAlerts";
 
 function Brand({ href, suffix }: { href: string; suffix?: string }) {
   const { store } = useStore();
@@ -164,6 +165,7 @@ const WATERMARK_PAGES = new Set(["/login", "/signup", "/cart", "/checkout", "/or
 export function Chrome({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "/";
   const { loading, error } = useStore();
+  const { role } = useAuth();
   const isAdmin = pathname.startsWith("/admin");
   // Full-bleed pages manage their own width (landing hero, cover photo).
   const fullBleed = pathname === "/";
@@ -184,6 +186,8 @@ export function Chrome({ children }: { children: ReactNode }) {
       {isAdmin ? <AdminHeader /> : <CustomerHeader />}
       <main className={fullBleed ? "page-full" : "container page"}>
         {!isAdmin && !fullBleed ? <BackBar /> : null}
+        {/* Staff hear new orders on every page, including while viewing the shop. */}
+        {role === "staff" ? <OrderAlerts onShopPage={!isAdmin} /> : null}
         {children}
       </main>
       {isAdmin ? null : <Footer />}

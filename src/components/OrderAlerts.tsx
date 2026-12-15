@@ -64,7 +64,9 @@ function chime() {
 const canNotify = () =>
   typeof window !== "undefined" && "Notification" in window;
 
-export default function OrderAlerts() {
+// On shop pages (staff viewing the shop) only the chime, card and pop-ups show; the settings
+// bar and pill stay on the staff pages.
+export default function OrderAlerts({ onShopPage = false }: { onShopPage?: boolean }) {
   const { store } = useStore();
   const [on, setOn] = useState<boolean | null>(null);
   const [pending, setPending] = useState<NewOrder[]>([]);
@@ -202,7 +204,7 @@ export default function OrderAlerts() {
 
   return (
     <>
-      {!on ? (
+      {!on && !onShopPage ? (
         <div className="alerts-off notice info" role="status">
           <span>🔕 New-order alerts are off on this device.</span>
           <button className="btn small" onClick={turnOn}>
@@ -210,7 +212,7 @@ export default function OrderAlerts() {
           </button>
         </div>
       ) : null}
-      {createPortal(
+      {!onShopPage && createPortal(
         <>
           <button
             className={`alerts-pill ${soundBlocked && on ? "blocked" : ""}`}
