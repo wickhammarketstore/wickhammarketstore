@@ -10,6 +10,7 @@ import { formatDateTime, formatMoney } from "@/lib/format";
 import type { Order } from "@/lib/types";
 import { RequireCustomer, Spinner } from "@/components/Guards";
 import { StatusBadge, StatusTrail } from "@/components/StatusTrail";
+import { ReceiptButton } from "@/components/ReceiptDialog";
 
 function OrderHistory() {
   usePageTitle("My orders");
@@ -108,9 +109,14 @@ function OrderHistory() {
             ) : null}
           </ul>
           <div className="totals" style={{ paddingRight: 0 }}>
-            <span>Total to pay in store</span>
+            <span>{o.status === "collected" ? "Total paid in store" : "Total to pay in store"}</span>
             <span>{formatMoney(store, o.total)}</span>
           </div>
+          {store && o.status !== "placed" ? (
+            <div className="row" style={{ justifyContent: "flex-end", marginTop: "0.75rem" }}>
+              <ReceiptButton store={store} order={o} label="Receipt · print or download" />
+            </div>
+          ) : null}
         </section>
       ))}
     </div>

@@ -8,7 +8,7 @@ import { formatDateTime, formatMoney } from "@/lib/format";
 import type { Order, OrderStatus } from "@/lib/types";
 import { Spinner } from "@/components/Guards";
 import { StatusBadge, StatusTrail } from "@/components/StatusTrail";
-import { downloadBill } from "@/lib/bill";
+import { ReceiptButton } from "@/components/ReceiptDialog";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -148,9 +148,7 @@ export default function OrderDetail() {
           </button>
         ) : null}
         {store && order.status !== "placed" ? (
-          <button className="btn secondary" onClick={() => downloadBill(store, order).catch((e) => setError(`Could not make the bill: ${(e as Error).message}`))}>
-            Download bill (PDF)
-          </button>
+          <ReceiptButton store={store} order={order} label="Bill · print or download" />
         ) : null}
         {order.packed_at ? <span className="muted small">Packed {formatDateTime(store, order.packed_at)}</span> : null}
         {order.collected_at ? <span className="muted small">· Collected {formatDateTime(store, order.collected_at)}</span> : null}

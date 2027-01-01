@@ -15,6 +15,15 @@ export async function downloadBill(store: Store, order: Order): Promise<void> {
   doc.save(`${slug}-invoice-${order.order_number}.pdf`);
 }
 
+/** Open the bill in a tab and bring up the print dialog. Pass a tab opened during the click (popup blockers). */
+export async function printBill(store: Store, order: Order, tab?: Window | null): Promise<void> {
+  const doc = await makeBill(store, order);
+  doc.autoPrint();
+  const url = doc.output("bloburl") as unknown as string;
+  if (tab) tab.location.href = url;
+  else window.open(url, "_blank");
+}
+
 export async function makeBill(store: Store, order: Order) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });

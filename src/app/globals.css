@@ -2066,3 +2066,46 @@ body.pd-open .tabbar, body.pd-open .basket-bar { display: none !important; }
 .alerts-panel input { flex: 1; min-width: 0; font: inherit; padding: 0.45rem 0.65rem; border: 1px solid var(--line); border-radius: 8px; }
 .ap-on { color: var(--ok); font-weight: 600; }
 .ap-msg { background: var(--ok-bg); color: var(--ok); padding: 0.5rem 0.65rem; border-radius: 8px; }
+
+/* Receipt printer (components/ReceiptPrinter.tsx) and its dialog */
+.rp { position: relative; width: 100%; max-width: 340px; margin: 0 auto; user-select: none; -webkit-user-select: none; padding-bottom: 40px; }
+.rp p { margin: 0; }
+.rp-body { position: relative; border-radius: 30px; padding: 16px 16px 36px; color: #fbeef0; background: linear-gradient(180deg, #8a2236, #6b1626 46%, #4a0e1a); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), inset 0 -3px 6px rgba(0, 0, 0, 0.4), 0 30px 44px -24px rgba(60, 10, 20, 0.85); }
+.rp-screen { display: flex; height: 74px; align-items: center; justify-content: space-between; border-radius: 18px; background: #1a0a0e; padding: 0 16px; box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.16); }
+.rp-label { font-size: 12.5px; color: #e2c3c9; }
+.rp-total { font-size: 27px; font-weight: 600; line-height: 32px; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: #fde9c4; }
+.rp-status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #e2c3c9; }
+.rp-led { width: 8px; height: 8px; border-radius: 50%; background: #53e08d; box-shadow: 0 0 8px #53e08d; transition: background-color 0.2s, box-shadow 0.2s; }
+.rp-led.busy { background: #ffc14d; box-shadow: 0 0 8px #ffc14d; animation: rp-pulse 1s ease-in-out infinite; }
+@keyframes rp-pulse { 50% { opacity: 0.45; } }
+.rp-btn { position: relative; display: block; margin-top: 12px; height: 50px; width: 100%; overflow: hidden; border: 0; border-radius: 15px; cursor: pointer; font: inherit; font-size: 15.5px; font-weight: 600; letter-spacing: -0.015em; color: #4a0e1a; background: linear-gradient(180deg, #fff8e8, #efe2c4); box-shadow: inset 0 1px 0 #fff, 0 3px 0 #2e0810, 0 10px 16px -6px rgba(0, 0, 0, 0.5); transition: transform 0.1s, box-shadow 0.1s; }
+.rp-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #fff, 0 1px 0 #2e0810, 0 4px 8px -4px rgba(0, 0, 0, 0.5); }
+.rp-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.rp-btn.busy { cursor: default; color: rgba(74, 14, 26, 0.65); }
+.rp-btn-label { position: absolute; inset: 0; display: grid; place-items: center; }
+.rp-slot { position: absolute; left: 24px; right: 24px; bottom: 13px; height: 11px; border-radius: 999px; background: #0b0305; box-shadow: inset 0 2px 4px #000, 0 1px 0 rgba(255, 255, 255, 0.22); }
+.rp-stub { position: absolute; left: 15px; right: 15px; top: 5px; height: 8px; background: #e9e3d4; }
+.rp-paperwrap { position: relative; margin-top: -19px; padding: 0 39px; }
+.rp-paper { will-change: transform; }
+.rp-paper.grab { cursor: grab; }
+.rp-paper.grab:active { cursor: grabbing; }
+.rp-shadow { filter: drop-shadow(0 1px 1px rgba(40, 30, 10, 0.2)) drop-shadow(0 16px 16px rgba(40, 30, 10, 0.2)); }
+.rp-roll { position: absolute; left: 0; right: 0; top: -48px; height: 49px; background: #f3eee2; }
+.rp-sheet { position: relative; padding: 28px 20px 32px; background: linear-gradient(180deg, #f3eee2, #fffdf8 40%, #f7f3e8); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 19px; color: #2a2926; }
+.rp-store { text-align: center; font-family: var(--sans); font-size: 19px; font-weight: 700; line-height: 24px; letter-spacing: -0.03em; }
+.rp-center { text-align: center; }
+.rp-small { font-size: 11px; color: #4a4843; }
+.rp-rule { margin: 12px 0; border-top: 1px dashed rgba(42, 41, 38, 0.35); }
+.rp-line { display: flex; justify-content: space-between; gap: 16px; }
+.rp-trunc { min-width: 0; overflow-wrap: anywhere; }
+.rp-num { font-variant-numeric: tabular-nums; }
+.rp-grand { margin-top: 6px !important; font-size: 17px; font-weight: 700; line-height: 24px; }
+.rp-barcode { display: block; margin-top: 16px; height: 34px; width: 100%; }
+.rp-feedshade { pointer-events: none; position: absolute; left: 39px; right: 39px; top: 0; height: 18px; background: linear-gradient(180deg, rgba(40, 32, 16, 0.42), rgba(40, 32, 16, 0)); transition: opacity 0.15s; }
+.rp-feedshade.off { opacity: 0; }
+.rp-dialog { border: 0; padding: 0; background: transparent; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow: visible; }
+.rp-dialog::backdrop { background: rgba(28, 12, 16, 0.6); backdrop-filter: blur(3px); }
+.rp-dialog-inner { position: relative; width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; background: var(--surface-warm); border-radius: 24px; padding: 44px 20px 20px; display: grid; gap: 0.75rem; }
+.rp-close { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; border: 0; background: none; font-size: 1.6rem; line-height: 1; color: var(--muted); cursor: pointer; border-radius: 50%; }
+.rp-close:hover { background: rgba(0, 0, 0, 0.05); }
+.rp-actions { position: sticky; bottom: -20px; margin: 0 -20px -20px; padding: 12px 20px 20px; background: var(--surface-warm); border-top: 1px solid var(--line); display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; z-index: 1; }
