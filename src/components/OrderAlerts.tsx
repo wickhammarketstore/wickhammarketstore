@@ -136,7 +136,13 @@ export default function OrderAlerts({ onShopPage = false }: { onShopPage?: boole
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "orders" },
-        (payload) => alert(payload.new as NewOrder),
+        // The order row is created before its items, so the insert itself still says £0.
+        // By the time this arrives the order is complete: read the real total before alerting.
+        async (payload) => {
+          const o = payload.new as NewOrder;
+          const { data } = await supabase.from("orders").select("id, order_number, customer_name, total").eq("id", o.id).maybeSingle();
+          alert((data as NewOrder | null) ?? o);
+        },
       )
       .subscribe();
     // Local development only: lets a test show an alert without placing a real order.
