@@ -7,7 +7,7 @@ import { formatMoney, productImage } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { Spinner } from "@/components/Guards";
 import { PRODUCT_COLUMNS, isOnOffer, priceOf } from "@/lib/offers";
-import { uploadProductPhoto } from "@/lib/upload";
+import { importPhotoLink, uploadProductPhoto } from "@/lib/upload";
 import { GroceryIcon, iconForCategory } from "@/components/GroceryIcons";
 
 /** Products with no category, as a tile of their own. */
@@ -63,6 +63,15 @@ function ProductForm({
     setError(null);
 
     let image_url = d.image_url.trim() || null;
+    if (image_url && !file && image_url !== initial.image_url) {
+      try {
+        // A pasted link: checked and copied into the shop's own photo store, so it can't break later.
+        image_url = await importPhotoLink(image_url, d.sku.trim() || undefined);
+      } catch (err) {
+        setBusy(false);
+        return setError((err as Error).message);
+      }
+    }
     if (file) {
       try {
         // Cloudinary (named after the product code, so a new photo replaces the old one)
@@ -141,10 +150,21 @@ function ProductForm({
           <div className="field full">
             <label htmlFor="pf-img">Image</label>
             <div className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
-              {preview ? <img src={preview} alt="" className="thumb" style={{ width: 72, height: 72 }} /> : null}
+              {preview ? (
+                <img
+                  key={preview}
+                  src={preview}
+                  alt=""
+                  className="thumb"
+                  style={{ width: 72, height: 72 }}
+                  onError={(e) => {
+                    e.currentTarget.style.visibility = "hidden";
+                  }}
+                />
+              ) : null}
               <div style={{ flex: 1 }}>
                 <input id="pf-img" type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-                <div className="hint">Upload a photo (max 5 MB), or paste an image link instead:</div>
+                <div className="hint">Upload a photo (max 5 MB), or paste a picture's own address (press and hold the picture, then "Copy image address"). Google share links won't work.</div>
                 <input
                   type="url"
                   placeholder="https://…"
